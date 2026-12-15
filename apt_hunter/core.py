@@ -62,8 +62,67 @@ def bundle_fingerprint(data: dict) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+# Object types shown in the snapshot diff view, in display order.
+ATTACK_DIFF_TYPES = ("intrusion-set", "attack-pattern", "malware", "tool", "campaign")
+
+_ATTACK_ID_PATTERN = re.compile(r"[A-Za-z]{1,3}\d{3,}(?:\.\d+)?")
+
+
+def attack_external_id(obj: dict) -> str:
+    """Return the ATT&CK ID (G0016, T1059.001, S0154, C0022, ...) or "".
+
+    Prefers the ``external_id`` of the ``mitre-attack`` external reference,
+    then any other matching ``external_id``, then an ATT&CK ID appearing as
+    a path segment of a reference URL.
+    """
+    references = obj.get("external_references")
+    if not isinstance(references, list):
+        return ""
+    refs = [ref for ref in references if isinstance(ref, dict)]
+    for ref in refs:
+        external_id = ref.get("external_id")
+        if (
+            ref.get("source_name") == "mitre-attack"
+            and isinstance(external_id, str)
+            and _ATTACK_ID_PATTERN.fullmatch(external_id)
+        ):
+            return external_id
+    for ref in refs:
+        external_id = ref.get("external_id")
+        if isinstance(external_id, str) and _ATTACK_ID_PATTERN.fullmatch(external_id):
+            return external_id
+    for ref in refs:
+        url = ref.get("url")
+        if isinstance(url, str):
+            for segment in url.split("/"):
+                if _ATTACK_ID_PATTERN.fullmatch(segment):
+                    return segment
+    return ""
+
+
+def _changed_fields(previous_obj: dict, current_obj: dict) -> list[str]:
+    """Top-level fields whose values differ, ignoring the ``modified`` stamp.
+
+    A snapshot that only bumps ``modified`` timestamps carries no content
+    change, so it is not reported as a modification.
+    """
+    missing = object()
+    return sorted(
+        key
+        for key in set(previous_obj) | set(current_obj)
+        if key != "modified"
+        and previous_obj.get(key, missing) != current_obj.get(key, missing)
+    )
+
+
 def compare_attack_bundles(previous: dict, current: dict) -> dict:
-    """Summarize object additions, removals, and changes between two bundles."""
+    """Summarize object additions, removals, and changes between two bundles.
+
+    Objects are matched by STIX ID. Each entry carries the STIX ``id``, the
+    object ``type``, its ``name`` and its ATT&CK ID as ``attack_id`` (""
+    when the object has none). Changed entries also carry
+    ``changed_fields`` (see :func:`_changed_fields`) and ``previous_name``.
+    """
     old_objects = {
         obj["id"]: obj for obj in previous.get("objects", [])
         if isinstance(obj, dict) and isinstance(obj.get("id"), str)
@@ -78,18 +137,73 @@ def compare_attack_bundles(previous: dict, current: dict) -> dict:
             "id": object_id,
             "type": obj.get("type", "unknown"),
             "name": obj.get("name") or obj.get("relationship_type") or object_id,
+            "attack_id": attack_external_id(obj),
         }
 
     old_ids, new_ids = set(old_objects), set(new_objects)
     added = [summary(item, new_objects[item]) for item in sorted(new_ids - old_ids)]
     removed = [summary(item, old_objects[item]) for item in sorted(old_ids - new_ids)]
-    changed = [
-        {"id": item, "type": new_objects[item].get("type", "unknown"),
-         "name": new_objects[item].get("name") or item}
-        for item in sorted(old_ids & new_ids)
-        if old_objects[item] != new_objects[item]
-    ]
+    changed = []
+    for item in sorted(old_ids & new_ids):
+        fields = _changed_fields(old_objects[item], new_objects[item])
+        if not fields:
+            continue
+        entry = summary(item, new_objects[item])
+        if not entry["attack_id"]:
+            entry["attack_id"] = attack_external_id(old_objects[item])
+        entry["previous_name"] = old_objects[item].get("name") or item
+        entry["changed_fields"] = fields
+        changed.append(entry)
     return {"added": added, "removed": removed, "changed": changed}
+
+
+def attack_snapshot_diff(previous: dict | None, current: dict) -> dict:
+    """Diff two ATT&CK snapshots for the entity types shown in the UI.
+
+    Returns ``{"has_previous": bool, "types": {...}, "totals": {...}}``
+    where ``types`` maps each type in :data:`ATTACK_DIFF_TYPES` (groups,
+    techniques, malware, tools, campaigns) to its ``added`` / ``removed`` /
+    ``changed`` entries from :func:`compare_attack_bundles`, sorted by
+    name, and ``totals`` sums those counts across the five types. Other
+    STIX objects (relationships, mitigations, ...) are excluded here; use
+    :func:`compare_attack_bundles` for the unfiltered comparison. An object
+    whose STIX type changed is reported under its current type.
+
+    ``previous=None`` means no previous snapshot has been retained yet:
+    the result has ``has_previous`` set to ``False`` and empty lists, so
+    callers can show a "first comparison pending" message instead of
+    reporting every current object as added. No network access is used.
+    """
+    types = {
+        object_type: {"added": [], "removed": [], "changed": []}
+        for object_type in ATTACK_DIFF_TYPES
+    }
+    if previous is None:
+        return {
+            "has_previous": False,
+            "types": types,
+            "totals": {"added": 0, "removed": 0, "changed": 0},
+        }
+    diff = compare_attack_bundles(previous, current)
+    for change_kind in ("added", "removed", "changed"):
+        for entry in diff[change_kind]:
+            bucket = types.get(entry["type"])
+            if bucket is not None:
+                bucket[change_kind].append(entry)
+    for bucket in types.values():
+        for entries in bucket.values():
+            entries.sort(
+                key=lambda entry: (
+                    str(entry["name"]).casefold(),
+                    entry["attack_id"],
+                    entry["id"],
+                )
+            )
+    totals = {
+        change_kind: sum(len(bucket[change_kind]) for bucket in types.values())
+        for change_kind in ("added", "removed", "changed")
+    }
+    return {"has_previous": True, "types": types, "totals": totals}
 
 
 def download_attack_bundle(domain: str = "Enterprise") -> dict:

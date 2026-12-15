@@ -31,7 +31,7 @@ The sidebar organizes the explorer into sections such as Groups, World Map, APT 
 - Explore ATT&CK tactics, techniques, mitigations, malware, tools, and campaigns.
 - Review group descriptions, aliases, relationships, and MITRE references.
 - Export filtered groups as CSV, JSON, or a standalone HTML report from the web app. The CLI exports the shared CSV schema.
-- Check for dataset changes, update the local copy after validation, and review added, removed, and modified STIX objects against the previous snapshot.
+- Check for dataset changes, update the local copy after validation, and diff the retained previous snapshot against the current one: added, removed, and modified groups, techniques, malware, tools, and campaigns, with counts per type and per-object detail (name, ATT&CK ID when present, and the fields that changed).
 - Browse MITRE ATT&CK Enterprise, Mobile, and ICS. Domain snapshots download on first selection and can be used offline afterward.
 - Explore CISA's Known Exploited Vulnerabilities catalog and look up CVEs in the NVD, official CVE List, and FIRST EPSS.
 - Optionally search Malpedia actors and malware families when an API token is configured.
@@ -85,7 +85,7 @@ APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de 
 
 URL overrides accept HTTP or HTTPS addresses without embedded credentials. Invalid overrides fall back to the default local URL.
 
-Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab compares snapshots by STIX ID. The new file is written atomically so a failed update does not replace the current copy.
+Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab diffs the two local snapshots by STIX ID, entirely offline. It shows added/removed/modified totals and counts per type for groups, techniques, malware, tools, and campaigns, plus a filterable detail table with each object's name, ATT&CK ID (when the object carries one), previous name for renames, and the top-level fields that changed; changes to other STIX objects (relationships, mitigations, tactics, ...) are summarized in a single line. A change that only bumps the STIX `modified` timestamp is not counted as a modification. Until the dataset has been updated once there is no previous snapshot, and the tab says so instead of reporting the whole dataset as added. The new file is written atomically so a failed update does not replace the current copy.
 
 If the local bundle is missing or invalid, the app offers to download a validated copy. Network access is required only for this initial download and update checks.
 
@@ -131,7 +131,7 @@ Search text matches group names and aliases without case sensitivity. Country an
 
 ## Data and interpretation
 
-APTHunter uses the MITRE ATT&CK STIX bundles for Enterprise, Mobile, and ICS. Country and sector filters use fields present in each group record; they do not infer targeting from descriptions. Dataset coverage varies, so missing values mean the source does not provide that field. Change history compares only the current bundle and the immediately previous local snapshot.
+APTHunter uses the MITRE ATT&CK STIX bundles for Enterprise, Mobile, and ICS. Country and sector filters use fields present in each group record; they do not infer targeting from descriptions. Dataset coverage varies, so missing values mean the source does not provide that field. Change history compares only the current bundle and the immediately previous local snapshot, matched by STIX ID; it is a local content diff, not a MITRE release changelog, and objects that MITRE deprecates or revokes appear as modified rather than removed while they remain in the bundle.
 
 Relationships and attributions shown by the app reflect the source dataset. They are not independent confirmation that an operation or group attribution is correct. CVE records and CISA KEV entries are shown as separate vulnerability evidence and are not automatically attributed to an ATT&CK group. Follow the source references and consult other primary sources before relying on an attribution.
 
