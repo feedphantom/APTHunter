@@ -18,7 +18,7 @@ The sidebar organizes the explorer into sections such as Groups, World Map, APT 
 - Review group descriptions, aliases, relationships, and MITRE references.
 - Export filtered groups as CSV, JSON, or a standalone HTML report from the web app. The CLI exports the shared CSV schema.
 - Check for dataset changes, update the local copy after validation, and review added, removed, and modified STIX objects against the previous snapshot.
-- Browse MITRE ATT&CK Enterprise, Mobile, and ICS. Mobile and ICS snapshots download on first selection and can be used offline afterward.
+- Browse MITRE ATT&CK Enterprise, Mobile, and ICS. Domain snapshots download on first selection and can be used offline afterward.
 - Explore CISA's Known Exploited Vulnerabilities catalog and look up CVEs in the NVD, official CVE List, and FIRST EPSS.
 - Optionally search Malpedia actors and malware families when an API token is configured.
 - Display a world map of MISP country attributions matched to ATT&CK groups, with references and source confidence.
@@ -71,7 +71,7 @@ APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de 
 
 URL overrides accept HTTP or HTTPS addresses without embedded credentials. Invalid overrides fall back to the default local URL.
 
-Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; Mobile and ICS are downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab compares snapshots by STIX ID. The new file is written atomically so a failed update does not replace the current copy.
+Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab compares snapshots by STIX ID. The new file is written atomically so a failed update does not replace the current copy.
 
 If the local bundle is missing or invalid, the app offers to download a validated copy. Network access is required only for this initial download and update checks.
 
@@ -121,7 +121,7 @@ APTHunter uses the MITRE ATT&CK STIX bundles for Enterprise, Mobile, and ICS. Co
 
 Relationships and attributions shown by the app reflect the source dataset. They are not independent confirmation that an operation or group attribution is correct. CVE records and CISA KEV entries are shown as separate vulnerability evidence and are not automatically attributed to an ATT&CK group. Follow the source references and consult other primary sources before relying on an attribution.
 
-The data sources are [MITRE ATT&CK](https://attack.mitre.org/resources/attack-data-and-tools/), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), the [NVD API](https://nvd.nist.gov/developers/vulnerabilities), the [CVE List](https://github.com/CVEProject/cvelistV5), [FIRST EPSS](https://www.first.org/epss/data), [MISP Galaxy](https://github.com/MISP/misp-galaxy), [EuRepoC Global Dataset](https://zenodo.org/records/14965395) (CC BY-NC 4.0; non-commercial use), the [UMD GoTech Cyber Events Database](https://cybereventsdatabase.org/), [GDELT DOC API](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) via InfoHunter, and optionally [Malpedia](https://malpedia.caad.fkie.fraunhofer.de/usage/api). ATT&CK datasets are fetched from the official `mitre/cti` repositories. Their branches can change over time; APTHunter displays a content fingerprint so users can distinguish local dataset copies. The Enterprise snapshot is checked in for offline startup; other domains download on first use.
+The data sources are [MITRE ATT&CK](https://attack.mitre.org/resources/attack-data-and-tools/), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), the [NVD API](https://nvd.nist.gov/developers/vulnerabilities), the [CVE List](https://github.com/CVEProject/cvelistV5), [FIRST EPSS](https://www.first.org/epss/data), [MISP Galaxy](https://github.com/MISP/misp-galaxy), [EuRepoC Global Dataset](https://zenodo.org/records/14965395) (CC BY-NC 4.0; non-commercial use), the [UMD GoTech Cyber Events Database](https://cybereventsdatabase.org/), [GDELT DOC API](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) via InfoHunter, and optionally [Malpedia](https://malpedia.caad.fkie.fraunhofer.de/usage/api). ATT&CK datasets are fetched from the official `mitre/cti` repositories. Their branches can change over time; APTHunter displays a content fingerprint so users can distinguish local dataset copies. Domain snapshots are not checked in; they download on first use and are then kept locally for offline use.
 
 ## Project structure
 
@@ -135,7 +135,7 @@ apt_hunter/
   output.py             Shared formatting, CSV schema, and HTML reports
 data/
   choices.json          Common search choices
-  enterprise-attack.json ATT&CK Enterprise dataset snapshot
+  enterprise-attack.json Downloaded ATT&CK Enterprise snapshot (not checked in)
 tests/                  Regression tests for sources, data, filters, and UI
 requirements.txt        Python dependencies
 ```

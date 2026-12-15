@@ -206,6 +206,7 @@ __marimo__/
 
 # APTHunter local files
 data/*.json.tmp
+data/enterprise-attack.json
 data/enterprise-attack.previous.json
 data/mobile-attack.json
 data/mobile-attack.previous.json
