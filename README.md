@@ -1,6 +1,6 @@
 # APTHunter
 
-[![Tests](https://github.com/feedphantom/APTHunter/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/feedphantom/APTHunter/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Tests](https://github.com/feedphantom/APTHunter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/feedphantom/APTHunter/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 APTHunter is a Python CLI and Streamlit app for exploring threat groups and related information in the public MITRE ATT&CK Enterprise dataset. It supports group search, country and sector filters, technique and software exploration, statistics, and CSV export.
 
