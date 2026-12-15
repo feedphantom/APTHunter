@@ -1,3 +1,4 @@
+import json
 import unittest
 import os
 import tempfile
@@ -10,7 +11,21 @@ class AppInterfaceTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory(prefix="hunter-apt-ui-tests-")
         self.addCleanup(directory.cleanup)
-        env = patch.dict(os.environ, {"HUNTER_SUITE_DIR": directory.name})
+        data_directory = tempfile.TemporaryDirectory(prefix="hunter-apt-data-tests-")
+        self.addCleanup(data_directory.cleanup)
+        objects = [
+            {"type": "x-mitre-matrix", "id": "x-mitre-matrix--1", "name": "Enterprise"},
+            {"type": "intrusion-set", "id": "intrusion-set--1", "name": "APT29", "aliases": ["APT29", "Cozy Bear"], "description": "Fixture group.", "external_references": [{"url": "https://attack.mitre.org/groups/G0016/"}]},
+            {"type": "attack-pattern", "id": "attack-pattern--1", "name": "Fixture Technique", "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "execution"}]},
+            {"type": "relationship", "id": "relationship--1", "relationship_type": "uses", "source_ref": "intrusion-set--1", "target_ref": "attack-pattern--1"},
+        ]
+        objects.extend(
+            {"type": "attack-pattern", "id": f"attack-pattern--fixture-{index}", "name": f"Fixture {index}"}
+            for index in range(110)
+        )
+        with open(os.path.join(data_directory.name, "enterprise-attack.json"), "w", encoding="utf-8") as handle:
+            json.dump({"type": "bundle", "objects": objects}, handle)
+        env = patch.dict(os.environ, {"HUNTER_SUITE_DIR": directory.name, "APTHUNTER_DATA_DIR": data_directory.name})
         env.start()
         self.addCleanup(env.stop)
 

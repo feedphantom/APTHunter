@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -11,11 +12,19 @@ from typing import Any
 import requests
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-ATTACK_DATASETS = {
-    "Enterprise": DATA_DIR / "enterprise-attack.json",
-    "Mobile": DATA_DIR / "mobile-attack.json",
-    "ICS": DATA_DIR / "ics-attack.json",
-}
+
+
+def attack_datasets() -> dict[str, Path]:
+    """Return dataset paths, allowing tests/deployments to override the data dir."""
+    data_dir = Path(os.getenv("APTHUNTER_DATA_DIR", DATA_DIR))
+    return {
+        "Enterprise": data_dir / "enterprise-attack.json",
+        "Mobile": data_dir / "mobile-attack.json",
+        "ICS": data_dir / "ics-attack.json",
+    }
+
+
+ATTACK_DATASETS = attack_datasets()
 ATTACK_URLS = {
     "Enterprise": "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json",
     "Mobile": "https://raw.githubusercontent.com/mitre/cti/master/mobile-attack/mobile-attack.json",
@@ -207,7 +216,7 @@ def build_attack_index(data: dict) -> dict:
 def load_apt_groups(domain: str = "Enterprise") -> list[dict]:
     """Load the local dataset, downloading a validated bundle if it is absent."""
     try:
-        data_file = ATTACK_DATASETS[domain]
+        data_file = attack_datasets()[domain]
         if data_file.exists():
             data = load_attack_bundle(data_file)
         else:

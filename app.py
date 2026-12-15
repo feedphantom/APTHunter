@@ -15,7 +15,7 @@ import requests
 import streamlit as st
 
 from apt_hunter.core import (
-    ATTACK_DATASETS,
+    attack_datasets,
     build_attack_index,
     bundle_fingerprint,
     compare_attack_bundles,
@@ -41,6 +41,7 @@ from apt_hunter.sources import (
 
 
 ROOT = Path(__file__).resolve().parent
+ATTACK_DATASETS = attack_datasets()
 CHOICES_FILE = ROOT / "data" / "choices.json"
 ATTACK_BASE_URL = "https://attack.mitre.org"
 
