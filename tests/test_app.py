@@ -13,6 +13,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         data_directory = tempfile.TemporaryDirectory(prefix="hunter-apt-data-tests-")
         self.addCleanup(data_directory.cleanup)
+        self.data_directory = data_directory.name
         objects = [
             {"type": "x-mitre-matrix", "id": "x-mitre-matrix--1", "name": "Enterprise"},
             {"type": "intrusion-set", "id": "intrusion-set--1", "name": "APT29", "aliases": ["APT29", "Cozy Bear"], "description": "Fixture group.", "external_references": [{"url": "https://attack.mitre.org/groups/G0016/"}]},
@@ -85,6 +86,109 @@ class AppInterfaceTests(unittest.TestCase):
         app.run()
         self.assertEqual(len(app.exception), 0)
         self.assertIn("Países con atribuciones", [item.label for item in app.metric])
+
+    def test_changes_view_without_previous_snapshot_explains_first_update(self):
+        app = AppTest.from_file("app.py", default_timeout=45)
+        app.session_state["active_section"] = "🗂️ Cambios"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertTrue(any(
+            "Todavía no hay un snapshot anterior" in item.value
+            for item in app.info))
+
+    def test_changes_view_diffs_previous_and_current_snapshots(self):
+        fillers = [
+            {"type": "attack-pattern", "id": f"attack-pattern--fixture-{index}",
+             "name": f"Fixture {index}"}
+            for index in range(110)
+        ]
+        matrix = {"type": "x-mitre-matrix", "id": "x-mitre-matrix--1",
+                  "name": "Enterprise"}
+        technique = {"type": "attack-pattern", "id": "attack-pattern--1",
+                     "name": "Fixture Technique",
+                     "kill_chain_phases": [{"kill_chain_name": "mitre-attack",
+                                            "phase_name": "execution"}]}
+        current = [matrix, technique, *fillers,
+                   {"type": "intrusion-set", "id": "intrusion-set--1",
+                    "name": "APT29", "aliases": ["APT29"],
+                    "description": "Current fixture group.",
+                    "external_references": [
+                        {"url": "https://attack.mitre.org/groups/G0016/"}]},
+                   {"type": "malware", "id": "malware--new", "name": "New Malware",
+                    "external_references": [{"source_name": "mitre-attack",
+                                             "external_id": "S9999"}]},
+                   {"type": "tool", "id": "tool--1", "name": "Tool New",
+                    "external_references": [{"source_name": "mitre-attack",
+                                             "external_id": "S8888"}]},
+                   {"type": "campaign", "id": "campaign--1",
+                    "name": "Fixture Campaign",
+                    "external_references": [{"source_name": "mitre-attack",
+                                             "external_id": "C0001"}]}]
+        previous = [matrix, technique, *fillers,
+                    {"type": "intrusion-set", "id": "intrusion-set--1",
+                     "name": "APT29", "aliases": ["APT29"],
+                     "description": "Previous fixture group.",
+                     "external_references": [
+                         {"url": "https://attack.mitre.org/groups/G0016/"}]},
+                    {"type": "tool", "id": "tool--1", "name": "Tool Old",
+                     "external_references": [{"source_name": "mitre-attack",
+                                              "external_id": "S8888"}]},
+                    {"type": "campaign", "id": "campaign--gone",
+                     "name": "Gone Campaign",
+                     "external_references": [{"source_name": "mitre-attack",
+                                              "external_id": "C0002"}]}]
+        for filename, objects in (("enterprise-attack.json", current),
+                                  ("enterprise-attack.previous.json", previous)):
+            with open(os.path.join(self.data_directory, filename),
+                      "w", encoding="utf-8") as handle:
+                json.dump({"type": "bundle", "objects": objects}, handle)
+
+        app = AppTest.from_file("app.py", default_timeout=45)
+        app.session_state["active_section"] = "🗂️ Cambios"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        metrics = {item.label: item.value for item in app.metric}
+        # Added: malware + campaign. Removed: old campaign.
+        # Modified: group description + tool name.
+        self.assertEqual(metrics["Añadidos"], "2")
+        self.assertEqual(metrics["Eliminados"], "1")
+        self.assertEqual(metrics["Modificados"], "2")
+        counts = app.dataframe[0].value
+        counts_by_type = {
+            row["Tipo"]: (row["Añadidos"], row["Eliminados"], row["Modificados"])
+            for _, row in counts.iterrows()
+        }
+        self.assertEqual(counts_by_type["Grupos"], (0, 0, 1))
+        self.assertEqual(counts_by_type["Técnicas"], (0, 0, 0))
+        self.assertEqual(counts_by_type["Malware"], (1, 0, 0))
+        self.assertEqual(counts_by_type["Herramientas"], (0, 0, 1))
+        self.assertEqual(counts_by_type["Campañas"], (1, 1, 0))
+        added_detail = app.dataframe[1].value
+        self.assertEqual(list(added_detail["Nombre"]),
+                         ["New Malware", "Fixture Campaign"])
+        self.assertEqual(list(added_detail["ID ATT&CK"]), ["S9999", "C0001"])
+
+        change_radio = next(
+            item for item in app.radio if item.label == "Tipo de cambio")
+        change_radio.set_value("Modificados").run()
+        self.assertEqual(len(app.exception), 0)
+        changed_detail = app.dataframe[1].value
+        changed_by_name = {
+            row["Nombre"]: row for _, row in changed_detail.iterrows()}
+        self.assertEqual(changed_by_name["APT29"]["ID ATT&CK"], "G0016")
+        self.assertEqual(
+            changed_by_name["APT29"]["Campos cambiados"], "description")
+        self.assertEqual(
+            changed_by_name["Tool New"]["Nombre anterior"], "Tool Old")
+        self.assertEqual(
+            changed_by_name["Tool New"]["Campos cambiados"], "name")
+
+        type_select = next(
+            item for item in app.selectbox if item.label == "Tipo de objeto")
+        type_select.set_value("Herramientas").run()
+        self.assertEqual(len(app.exception), 0)
+        filtered_detail = app.dataframe[1].value
+        self.assertEqual(list(filtered_detail["Nombre"]), ["Tool New"])
 
     def test_activity_page_renders_timeline_and_target_country_map(self):
         app = AppTest.from_file("app.py", default_timeout=45)

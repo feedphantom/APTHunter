@@ -15,7 +15,9 @@ import requests
 import streamlit as st
 
 from apt_hunter.core import (
+    ATTACK_DIFF_TYPES,
     attack_datasets,
+    attack_snapshot_diff,
     build_attack_index,
     bundle_fingerprint,
     compare_attack_bundles,
@@ -1066,22 +1068,101 @@ if active_view == "📥 Datos propios":
 
 if active_view == "🗂️ Cambios":
     st.subheader("Cambios entre versiones")
-    if previous_attack_data is None:
-        st.info("La primera comparación estará disponible después de actualizar el dataset una vez.")
+    st.caption(
+        "Compara el snapshot anterior retenido localmente con el actual, por ID STIX. "
+        "Solo se usan las copias guardadas; no se hace ninguna petición de red."
+    )
+    snapshot_diff = attack_snapshot_diff(previous_attack_data, attack_data)
+    if not snapshot_diff["has_previous"]:
+        st.info(
+            "Todavía no hay un snapshot anterior con el que comparar. "
+            "La primera comparación estará disponible después de actualizar el dataset una vez: "
+            "al actualizar se retiene la copia anterior."
+        )
     else:
-        diff = compare_attack_bundles(previous_attack_data, attack_data)
-        added, removed, changed = diff["added"], diff["removed"], diff["changed"]
+        diff_type_labels = {
+            "intrusion-set": "Grupos",
+            "attack-pattern": "Técnicas",
+            "malware": "Malware",
+            "tool": "Herramientas",
+            "campaign": "Campañas",
+        }
+        totals = snapshot_diff["totals"]
         summary_cols = st.columns(3)
-        summary_cols[0].metric("Añadidos", len(added))
-        summary_cols[1].metric("Eliminados", len(removed))
-        summary_cols[2].metric("Modificados", len(changed))
-        if not (added or removed or changed):
-            st.success("No se detectan cambios entre las dos copias guardadas.")
+        summary_cols[0].metric("Añadidos", totals["added"])
+        summary_cols[1].metric("Eliminados", totals["removed"])
+        summary_cols[2].metric("Modificados", totals["changed"])
+        st.dataframe(
+            pd.DataFrame([
+                {
+                    "Tipo": diff_type_labels[object_type],
+                    "Añadidos": len(snapshot_diff["types"][object_type]["added"]),
+                    "Eliminados": len(snapshot_diff["types"][object_type]["removed"]),
+                    "Modificados": len(snapshot_diff["types"][object_type]["changed"]),
+                }
+                for object_type in ATTACK_DIFF_TYPES
+            ]),
+            hide_index=True, width="stretch",
+        )
+        all_diff = compare_attack_bundles(previous_attack_data, attack_data)
+        other_counts = {
+            change_kind: len(all_diff[change_kind]) - totals[change_kind]
+            for change_kind in ("added", "removed", "changed")
+        }
+        if any(other_counts.values()):
+            st.caption(
+                "Otros objetos STIX (relaciones, mitigaciones, tácticas, etc.): "
+                f"{other_counts['added']} añadidos, {other_counts['removed']} eliminados y "
+                f"{other_counts['changed']} modificados. El detalle siguiente cubre grupos, "
+                "técnicas, malware, herramientas y campañas."
+            )
+        if not any(totals.values()):
+            st.success(
+                "No se detectan cambios en grupos, técnicas, malware, herramientas ni "
+                "campañas entre las dos copias guardadas."
+            )
         else:
-            change_view = st.radio("Tipo de cambio", ["Añadidos", "Eliminados", "Modificados"], horizontal=True)
-            selected_changes = {"Añadidos": added, "Eliminados": removed, "Modificados": changed}[change_view]
-            st.caption("Se muestran hasta 500 objetos. Los objetos se comparan por ID STIX.")
-            st.dataframe(pd.DataFrame(selected_changes[:500]), hide_index=True, width="stretch")
+            filter_cols = st.columns(2)
+            selected_type_label = filter_cols[0].selectbox(
+                "Tipo de objeto",
+                ["Todos", *[diff_type_labels[object_type] for object_type in ATTACK_DIFF_TYPES]],
+                key="diff_type_filter",
+            )
+            change_view = filter_cols[1].radio(
+                "Tipo de cambio", ["Añadidos", "Eliminados", "Modificados"],
+                horizontal=True, key="diff_change_filter",
+            )
+            change_kind = {
+                "Añadidos": "added", "Eliminados": "removed", "Modificados": "changed",
+            }[change_view]
+            detail_rows = []
+            for object_type in ATTACK_DIFF_TYPES:
+                if selected_type_label not in ("Todos", diff_type_labels[object_type]):
+                    continue
+                for entry in snapshot_diff["types"][object_type][change_kind]:
+                    row = {
+                        "Nombre": entry["name"],
+                        "ID ATT&CK": entry["attack_id"] or "—",
+                        "Tipo": diff_type_labels[object_type],
+                    }
+                    if change_kind == "changed":
+                        row["Nombre anterior"] = (
+                            entry["previous_name"]
+                            if entry["previous_name"] != entry["name"] else "—"
+                        )
+                        row["Campos cambiados"] = ", ".join(entry["changed_fields"])
+                    row["ID STIX"] = entry["id"]
+                    detail_rows.append(row)
+            st.caption(
+                f"{len(detail_rows):,} objeto(s) en esta selección; se muestran hasta 500. "
+                "Los cambios que solo actualizan la fecha «modified» no cuentan como modificación."
+            )
+            if detail_rows:
+                st.dataframe(
+                    pd.DataFrame(detail_rows[:500]), hide_index=True, width="stretch",
+                )
+            else:
+                st.info("Sin objetos en esta selección.")
 
 
 if active_view == "📡 Fuentes":
