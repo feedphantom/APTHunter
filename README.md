@@ -1,36 +1,3 @@
-<<<<<<< HEAD
-# 🕵️ APTHunter
-
-APTHunter is a Python command-line and Streamlit application for exploring threat groups and related data from the public [MITRE ATT&CK Enterprise dataset](https://attack.mitre.org/).
-
-The web app lets you search groups by name or alias, narrow results by country and sector, explore tactics, techniques, malware, tools, and campaigns, view statistics, and download filtered results as CSV. The CLI supports group filters and CSV export.
-
-## Features
-
-- Search ATT&CK groups by country, alias, or targeted sector.
-- Review group aliases, descriptions, tactics, techniques, sectors, and MITRE references.
-- Browse ATT&CK tactics and techniques, including technique mitigations.
-- Explore documented malware, tools, and campaigns.
-- View statistics for countries, techniques, malware, and sectors.
-- Download filtered group results as CSV from the web app or CLI.
-
-## Requirements
-
-- Python and pip
-- Dependencies listed in `requirements.txt`
-
-## Setup
-
-Run these commands from the repository root:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
-
-On Windows, activate the environment with:
-=======
 # APTHunter
 
 APTHunter is a Python CLI and Streamlit app for exploring threat groups and related information in the public MITRE ATT&CK Enterprise dataset. It supports group search, country and sector filters, technique and software exploration, statistics, and CSV export.
@@ -51,7 +18,7 @@ The sidebar organizes the explorer into sections such as Groups, World Map, APT 
 - Review group descriptions, aliases, relationships, and MITRE references.
 - Export filtered groups as CSV, JSON, or a standalone HTML report from the web app. The CLI exports the shared CSV schema.
 - Check for dataset changes, update the local copy after validation, and review added, removed, and modified STIX objects against the previous snapshot.
-- Browse MITRE ATT&CK Enterprise, Mobile, and ICS. Mobile and ICS snapshots download on first selection and can be used offline afterward.
+- Browse MITRE ATT&CK Enterprise, Mobile, and ICS. Domain snapshots download on first selection and can be used offline afterward.
 - Explore CISA's Known Exploited Vulnerabilities catalog and look up CVEs in the NVD, official CVE List, and FIRST EPSS.
 - Optionally search Malpedia actors and malware families when an API token is configured.
 - Display a world map of MISP country attributions matched to ATT&CK groups, with references and source confidence.
@@ -75,30 +42,23 @@ source .venv/bin/activate
 ```
 
 On Windows PowerShell:
->>>>>>> origin/main
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-<<<<<<< HEAD
-=======
 Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
->>>>>>> origin/main
 ## Run the web app
 
 ```bash
 streamlit run app.py
 ```
 
-<<<<<<< HEAD
-The app reads the ATT&CK data from `data/enterprise-attack.json`. Use **Comprobar actualizaciones** in the sidebar to check for a newer ATT&CK spec version, then choose whether to update the local dataset. The app validates the downloaded bundle before replacing the file.
-=======
 APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de la suite** expander links to the other apps, which must be started separately before opening their links.
 
 | Application | Default local URL | URL override in APTHunter |
@@ -111,7 +71,7 @@ APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de 
 
 URL overrides accept HTTP or HTTPS addresses without embedded credentials. Invalid overrides fall back to the default local URL.
 
-Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; Mobile and ICS are downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab compares snapshots by STIX ID. The new file is written atomically so a failed update does not replace the current copy.
+Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab compares snapshots by STIX ID. The new file is written atomically so a failed update does not replace the current copy.
 
 If the local bundle is missing or invalid, the app offers to download a validated copy. Network access is required only for this initial download and update checks.
 
@@ -134,7 +94,6 @@ streamlit run app.py
 ```
 
 For the APTHunter-to-InfoHunter news link, run both apps in separate terminals. Start InfoHunter from its own directory on port 8504 with `streamlit run app.py --server.port 8504`; APTHunter can use its default URL or `INFOHUNTER_URL` can point to a different InfoHunter address.
->>>>>>> origin/main
 
 ## Run the CLI
 
@@ -144,35 +103,6 @@ Start the interactive menu:
 python apt_hunter.py
 ```
 
-<<<<<<< HEAD
-Or pass a filter directly:
-
-```bash
-python apt_hunter.py --country Russia
-python apt_hunter.py --alias APT29
-python apt_hunter.py --sector energy
-```
-
-Filters can be combined. For example, search for groups matching both country and sector:
-
-```bash
-python apt_hunter.py --country Russia --sector government
-```
-
-Export the matching groups to CSV:
-
-```bash
-python apt_hunter.py --country Russia --export-csv russia-groups.csv
-```
-
-Use `python apt_hunter.py --help` to see the available options.
-
-## Data and interpretation
-
-APTHunter uses MITRE ATT&CK Enterprise data. Country and sector filters use the corresponding fields in each group record; they do not infer targeting from a group's description. Coverage varies by group, so missing country or sector values mean the dataset does not provide that field.
-
-Relationships and attributions shown by the app reflect the source dataset. They are not independent confirmation that an operation or group attribution is correct. Check the linked MITRE ATT&CK pages and other primary sources before relying on the information.
-=======
 Or run a search directly:
 
 ```bash
@@ -191,8 +121,7 @@ APTHunter uses the MITRE ATT&CK STIX bundles for Enterprise, Mobile, and ICS. Co
 
 Relationships and attributions shown by the app reflect the source dataset. They are not independent confirmation that an operation or group attribution is correct. CVE records and CISA KEV entries are shown as separate vulnerability evidence and are not automatically attributed to an ATT&CK group. Follow the source references and consult other primary sources before relying on an attribution.
 
-The data sources are [MITRE ATT&CK](https://attack.mitre.org/resources/attack-data-and-tools/), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), the [NVD API](https://nvd.nist.gov/developers/vulnerabilities), the [CVE List](https://github.com/CVEProject/cvelistV5), [FIRST EPSS](https://www.first.org/epss/data), [MISP Galaxy](https://github.com/MISP/misp-galaxy), [EuRepoC Global Dataset](https://zenodo.org/records/14965395) (CC BY-NC 4.0; non-commercial use), the [UMD GoTech Cyber Events Database](https://cybereventsdatabase.org/), [GDELT DOC API](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) via InfoHunter, and optionally [Malpedia](https://malpedia.caad.fkie.fraunhofer.de/usage/api). ATT&CK datasets are fetched from the official `mitre/cti` repositories. Their branches can change over time; APTHunter displays a content fingerprint so users can distinguish local dataset copies. The Enterprise snapshot is checked in for offline startup; other domains download on first use.
->>>>>>> origin/main
+The data sources are [MITRE ATT&CK](https://attack.mitre.org/resources/attack-data-and-tools/), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), the [NVD API](https://nvd.nist.gov/developers/vulnerabilities), the [CVE List](https://github.com/CVEProject/cvelistV5), [FIRST EPSS](https://www.first.org/epss/data), [MISP Galaxy](https://github.com/MISP/misp-galaxy), [EuRepoC Global Dataset](https://zenodo.org/records/14965395) (CC BY-NC 4.0; non-commercial use), the [UMD GoTech Cyber Events Database](https://cybereventsdatabase.org/), [GDELT DOC API](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) via InfoHunter, and optionally [Malpedia](https://malpedia.caad.fkie.fraunhofer.de/usage/api). ATT&CK datasets are fetched from the official `mitre/cti` repositories. Their branches can change over time; APTHunter displays a content fingerprint so users can distinguish local dataset copies. Domain snapshots are not checked in; they download on first use and are then kept locally for offline use.
 
 ## Project structure
 
@@ -200,36 +129,13 @@ The data sources are [MITRE ATT&CK](https://attack.mitre.org/resources/attack-da
 app.py                  Streamlit web application
 apt_hunter.py           Command-line interface
 apt_hunter/
-<<<<<<< HEAD
-  core.py               ATT&CK data loading and group normalization
-  filters.py            Group filters
-  output.py             CLI output formatting
-data/
-  choices.json          Common search choices
-  enterprise-attack.json ATT&CK Enterprise dataset snapshot
-requirements.txt        Python dependencies
-```
-
-## Contributing
-
-Bug reports and pull requests are welcome. For changes to filters or data handling, include a small reproducible example or test case where possible.
-
-## Credits
-
-- [MITRE ATT&CK](https://attack.mitre.org/) and the [MITRE ATT&CK Python Client](https://github.com/OTRF/ATTACK-Python-Client)
-- [Streamlit](https://streamlit.io/)
-
-## License
-
-APTHunter is distributed under the MIT License. See [LICENSE](LICENSE).
-=======
   core.py               Shared validation, loading, indexing, and normalization
   sources.py            CISA, EuRepoC, NVD, CVE List, Malpedia, and custom import adapters
   filters.py            Shared group filters
   output.py             Shared formatting, CSV schema, and HTML reports
 data/
   choices.json          Common search choices
-  enterprise-attack.json ATT&CK Enterprise dataset snapshot
+  enterprise-attack.json Downloaded ATT&CK Enterprise snapshot (not checked in)
 tests/                  Regression tests for sources, data, filters, and UI
 requirements.txt        Python dependencies
 ```
@@ -270,4 +176,3 @@ Bug reports and pull requests are welcome. Keep the web app and CLI on the share
 APTHunter uses [MITRE ATT&CK](https://attack.mitre.org/), [Streamlit](https://streamlit.io/), and Python libraries listed in `requirements.txt`.
 
 The project is distributed under the MIT License. See [LICENSE](LICENSE).
->>>>>>> origin/main

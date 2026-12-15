@@ -1,22 +1,10 @@
-<<<<<<< HEAD
-from attackcti import attack_client
-from pathlib import Path
-import json
-import re
-import requests
-
-DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "enterprise-attack.json"
-MITRE_URL = "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json"
-
-
-def _string_values(value):
-=======
 """Load and normalize MITRE ATT&CK Enterprise data for both interfaces."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -24,11 +12,19 @@ from typing import Any
 import requests
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-ATTACK_DATASETS = {
-    "Enterprise": DATA_DIR / "enterprise-attack.json",
-    "Mobile": DATA_DIR / "mobile-attack.json",
-    "ICS": DATA_DIR / "ics-attack.json",
-}
+
+
+def attack_datasets() -> dict[str, Path]:
+    """Return dataset paths, allowing tests/deployments to override the data dir."""
+    data_dir = Path(os.getenv("APTHUNTER_DATA_DIR", DATA_DIR))
+    return {
+        "Enterprise": data_dir / "enterprise-attack.json",
+        "Mobile": data_dir / "mobile-attack.json",
+        "ICS": data_dir / "ics-attack.json",
+    }
+
+
+ATTACK_DATASETS = attack_datasets()
 ATTACK_URLS = {
     "Enterprise": "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json",
     "Mobile": "https://raw.githubusercontent.com/mitre/cti/master/mobile-attack/mobile-attack.json",
@@ -105,7 +101,6 @@ def download_attack_bundle(domain: str = "Enterprise") -> dict:
 
 
 def _values(value: Any) -> list[str]:
->>>>>>> origin/main
     if isinstance(value, str):
         return [value] if value else []
     if isinstance(value, (list, tuple, set)):
@@ -113,16 +108,6 @@ def _values(value: Any) -> list[str]:
     return []
 
 
-<<<<<<< HEAD
-def _is_active(obj):
-    return not obj.get("revoked", False) and not obj.get("x_mitre_deprecated", False)
-
-
-def _mitre_url(obj):
-    for ref in obj.get("external_references", []):
-        url = ref.get("url", "")
-        if url.startswith("https://attack.mitre.org/"):
-=======
 def _active(obj: dict) -> bool:
     return not obj.get("revoked", False) and not obj.get("x_mitre_deprecated", False)
 
@@ -131,170 +116,10 @@ def _mitre_url(obj: dict) -> str:
     for ref in obj.get("external_references", []):
         url = ref.get("url", "")
         if isinstance(url, str) and url.startswith("https://attack.mitre.org/"):
->>>>>>> origin/main
             return url
     return ""
 
 
-<<<<<<< HEAD
-def find_group_by_alias(alias):
-    client = attack_client()
-    group = client.get_group_by_alias(alias)
-    if not group:
-        return []
-    return [{
-        "id": group.get("id"),
-        "name": group.get("name"),
-        "aliases": _string_values(group.get("aliases")),
-        "description": group.get("description", ""),
-        "url": _mitre_url(group),
-    }]
-
-
-def _download_attack_data():
-    response = requests.get(MITRE_URL, timeout=20)
-    response.raise_for_status()
-    data = response.json()
-    if not isinstance(data, dict) or not isinstance(data.get("objects"), list):
-        raise ValueError("MITRE returned an invalid ATT&CK data bundle")
-    return data
-
-
-def load_apt_groups():
-    try:
-        if DATA_FILE.exists():
-            with DATA_FILE.open("r", encoding="utf-8") as handle:
-                data = json.load(handle)
-        else:
-            data = _download_attack_data()
-            DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-            temporary_file = DATA_FILE.with_suffix(".json.tmp")
-            temporary_file.write_text(
-                json.dumps(data, ensure_ascii=False), encoding="utf-8"
-            )
-            temporary_file.replace(DATA_FILE)
-    except (OSError, ValueError, requests.RequestException) as error:
-        print(f"❌ No se pudieron cargar los datos de MITRE ATT&CK: {error}")
-        return []
-
-    objects = data.get("objects", []) if isinstance(data, dict) else []
-    active_objects = [
-        obj for obj in objects if isinstance(obj, dict) and _is_active(obj)
-    ]
-    objects_by_id = {
-        obj["id"]: obj for obj in active_objects if isinstance(obj.get("id"), str)
-    }
-    attack_patterns = {
-        object_id: obj
-        for object_id, obj in objects_by_id.items()
-        if obj.get("type") == "attack-pattern"
-    }
-
-    techniques_by_group = {}
-    malware_by_group = {}
-    tools_by_group = {}
-    campaigns_by_group = {}
-
-    for relation in active_objects:
-        if relation.get("type") != "relationship":
-            continue
-
-        relation_type = relation.get("relationship_type")
-        source_id = relation.get("source_ref")
-        target_id = relation.get("target_ref")
-        if not source_id or not target_id:
-            continue
-
-        if relation_type == "uses" and source_id in objects_by_id:
-            source = objects_by_id[source_id]
-            target = objects_by_id.get(target_id)
-            if not target:
-                continue
-            source_type = source.get("type")
-            target_type = target.get("type")
-            if source_type == "intrusion-set":
-                if target_type == "attack-pattern":
-                    techniques_by_group.setdefault(source_id, set()).add(target_id)
-                elif target_type == "malware":
-                    malware_by_group.setdefault(source_id, set()).add(target_id)
-                elif target_type == "tool":
-                    tools_by_group.setdefault(source_id, set()).add(target_id)
-
-        elif relation_type == "attributed-to":
-            campaign = objects_by_id.get(source_id)
-            group = objects_by_id.get(target_id)
-            if campaign and campaign.get("type") == "campaign" and group and group.get("type") == "intrusion-set":
-                campaigns_by_group.setdefault(target_id, set()).add(source_id)
-
-    groups = []
-    for group in active_objects:
-        if group.get("type") != "intrusion-set":
-            continue
-
-        group_id = group.get("id")
-        technique_ids = techniques_by_group.get(group_id, set())
-        techniques = [
-            attack_patterns[tech_id]
-            for tech_id in technique_ids
-            if tech_id in attack_patterns
-        ]
-        tactic_names = {
-            phase.get("phase_name")
-            for technique in techniques
-            for phase in technique.get("kill_chain_phases", [])
-            if phase.get("kill_chain_name") == "mitre-attack"
-            and phase.get("phase_name")
-        }
-
-        sectors = _string_values(group.get("x_mitre_targeted_sector"))
-        countries = _string_values(group.get("country")) or _string_values(
-            group.get("x_mitre_countries")
-        )
-        description = group.get("description", "")
-        description = re.sub(r"\[(.*?)\]\((.*?)\)", r"\1", description)
-        description = re.sub(r"\*\*([^*]+)\*\*", r"\1", description)
-        description = re.sub(r"\*([^*]+)\*", r"\1", description)
-        description = re.sub(r"__([^_]+)__", r"\1", description)
-        description = re.sub(r"_([^_]+)_", r"\1", description)
-        description = re.sub(r"\s+", " ", description).strip()
-
-        malware_ids = malware_by_group.get(group_id, set())
-        tool_ids = tools_by_group.get(group_id, set())
-        campaign_ids = campaigns_by_group.get(group_id, set())
-
-        groups.append({
-            "id": group_id,
-            "name": group.get("name", "N/A"),
-            "aliases": _string_values(group.get("aliases")),
-            "description": description,
-            "url": _mitre_url(group),
-            "tactics": sorted(tactic_names),
-            "techniques": sorted({
-                technique.get("name", "")
-                for technique in techniques
-                if technique.get("name")
-            }),
-            "sectors": sectors,
-            "countries": countries,
-            "malware": sorted({
-                objects_by_id[item_id].get("name", "")
-                for item_id in malware_ids
-                if item_id in objects_by_id and objects_by_id[item_id].get("name")
-            }),
-            "tools": sorted({
-                objects_by_id[item_id].get("name", "")
-                for item_id in tool_ids
-                if item_id in objects_by_id and objects_by_id[item_id].get("name")
-            }),
-            "campaigns": sorted({
-                objects_by_id[item_id].get("name", "")
-                for item_id in campaign_ids
-                if item_id in objects_by_id and objects_by_id[item_id].get("name")
-            }),
-        })
-
-    return groups
-=======
 def _plain_description(value: Any) -> str:
     description = value if isinstance(value, str) else ""
     description = re.sub(r"\[(.*?)\]\((.*?)\)", r"\1", description)
@@ -391,7 +216,7 @@ def build_attack_index(data: dict) -> dict:
 def load_apt_groups(domain: str = "Enterprise") -> list[dict]:
     """Load the local dataset, downloading a validated bundle if it is absent."""
     try:
-        data_file = ATTACK_DATASETS[domain]
+        data_file = attack_datasets()[domain]
         if data_file.exists():
             data = load_attack_bundle(data_file)
         else:
@@ -404,4 +229,3 @@ def load_apt_groups(domain: str = "Enterprise") -> list[dict]:
     except (OSError, ValueError, requests.RequestException) as error:
         print(f"❌ No se pudieron cargar los datos de MITRE ATT&CK: {error}")
         return []
->>>>>>> origin/main

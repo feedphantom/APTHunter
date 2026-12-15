@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 """Shared output schemas and safe HTML export for APTHunter."""
 
 from html import escape
@@ -51,20 +49,11 @@ def html_report(groups, title="APTHunter results"):
     )
 
 
->>>>>>> origin/main
 def display_groups(groups):
     if not groups:
         print("No matching APT groups found.")
         return
 
-<<<<<<< HEAD
-    for g in groups:
-        print(f"\n🎯 Name: {g['name']}")
-        if g["aliases"]:
-            print(f"🔁 Aliases: {', '.join(g['aliases'])}")
-        print(f"🔗 MITRE Link: {g['url']}")
-        print(f"📝 Description: {g['description'][:300]}...\n")
-=======
     for group in groups:
         print(f"\n🎯 Name: {group.get('name', 'N/A')}")
         aliases = group.get("aliases", [])
@@ -75,4 +64,3 @@ def display_groups(groups):
         description = group.get("description", "")
         suffix = "…" if len(description) > 300 else ""
         print(f"📝 Description: {description[:300]}{suffix}\n")
->>>>>>> origin/main
