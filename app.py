@@ -26,6 +26,7 @@ from apt_hunter.core import (
     validate_attack_bundle,
 )
 from apt_hunter.output import csv_rows, html_report
+from apt_hunter.reverse import groups_for_techniques, parse_bundle_techniques, parse_technique_ids
 from apt_hunter.filters import filter_groups, find_group_by_alias
 from apt_hunter.sources import (
     load_cisa_kev,
@@ -73,6 +74,7 @@ SUITE_APPS = (
     ("WatchHunter", _suite_url("WATCHHUNTER_URL", "http://127.0.0.1:8510")),
     ("DetectionHunter", _suite_url("DETECTIONHUNTER_URL", "http://127.0.0.1:8511")),
     ("CaseHunter", _suite_url("CASEHUNTER_URL", "http://127.0.0.1:8512")),
+    ("ReverseHunter", _suite_url("REVERSEHUNTER_URL", "http://127.0.0.1:8513")),
 )
 
 
@@ -98,14 +100,17 @@ selected_domain = st.sidebar.selectbox(
 )
 st.sidebar.divider()
 st.sidebar.markdown("#### Navegación")
-active_view = st.sidebar.radio(
-    "Sección",
-    [
-        "🔎 Grupos", "🗺️ Mapa mundial", "📅 Actividad APT", "⚖️ Comparar", "🕸️ Relaciones",
+_VIEWS = [
+        "🔎 Grupos", "🧬 Técnicas → grupos", "🗺️ Mapa mundial", "📅 Actividad APT", "⚖️ Comparar", "🕸️ Relaciones",
         "🛡️ ATT&CK", "🦠 Malware", "🧰 Herramientas", "🎯 Campañas",
         "🗂️ Cambios", "🛡️ Vulnerabilidades", "🧬 Malpedia", "📥 Datos propios",
         "📊 Estadísticas", "📡 Fuentes",
-    ],
+    ]
+active_view = st.sidebar.radio(
+    "Sección",
+    _VIEWS,
+    index=_VIEWS.index("🧬 Técnicas → grupos")
+    if st.query_params.get("view") == "techniques" else 0,
     label_visibility="collapsed",
     key="active_section",
     horizontal=False,
@@ -381,6 +386,59 @@ metric_cols[0].metric("Grupos", f"{len(groups):,}")
 metric_cols[1].metric("Técnicas", f"{len(indexes['by_type'].get('attack-pattern', [])):,}")
 metric_cols[2].metric("Malware", f"{len(indexes['by_type'].get('malware', [])):,}")
 metric_cols[3].metric("Campañas", f"{len(indexes['by_type'].get('campaign', [])):,}")
+
+
+if active_view == "🧬 Técnicas → grupos":
+    st.subheader("Qué grupos usan estas técnicas")
+    st.caption(
+        "Vista inversa para pistas de ReverseHunter: introduce IDs ATT&CK, "
+        "llega desde su enlace o importa su bundle. Es contexto para "
+        "investigar, nunca atribución automática: muchas técnicas las "
+        "comparten decenas de grupos."
+    )
+    default_ids = ", ".join(parse_technique_ids(st.query_params.get("techniques", "")))
+    manual = st.text_input(
+        "Técnicas ATT&CK (separadas por comas)",
+        value=default_ids, placeholder="T1055, T1547.001, T1071.001",
+        key="reverse_techniques",
+    )
+    bundle_upload = st.file_uploader(
+        "…o importa un bundle de ReverseHunter (hunter.bundle/v1)",
+        type=["json"], key="reverse_bundle",
+    )
+    queried = parse_technique_ids(manual)
+    if bundle_upload is not None:
+        from_bundle = parse_bundle_techniques(bundle_upload.getvalue())
+        if from_bundle:
+            queried = sorted(set(queried) | set(from_bundle))
+            st.caption(f"Técnicas del bundle: {', '.join(from_bundle)}")
+        else:
+            st.warning("No se han encontrado técnicas en ese bundle.")
+    if queried:
+        rows = groups_for_techniques(indexes, queried)
+        st.caption(
+            f"{len(rows):,} grupo(s) documentados con alguna de: {', '.join(queried)}. "
+            "«Padre» indica coincidencia con la técnica madre o una subtécnica."
+        )
+        if rows:
+            st.dataframe(
+                pd.DataFrame([{
+                    "Grupo": row["group"],
+                    "ID ATT&CK": row["group_attack_id"] or "—",
+                    "Coincidencias": f"{row['matched']}/{row['queried']}",
+                    "Técnicas coincidentes": ", ".join(
+                        item["technique"] + (" (padre)" if item["match"] == "parent" else "")
+                        for item in row["matched_techniques"]
+                    ),
+                    "Alias": ", ".join(row["aliases"][:4]),
+                    "MITRE": row["url"],
+                } for row in rows]),
+                hide_index=True, width="stretch",
+            )
+        else:
+            st.info("Ningún grupo del dataset usa esas técnicas.")
+    else:
+        st.info("Introduce al menos una técnica, por ejemplo T1055.")
 
 if active_view == "🔎 Grupos":
     st.subheader("Buscar grupos")
