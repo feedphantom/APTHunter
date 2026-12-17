@@ -25,6 +25,7 @@ The sidebar organizes the explorer into sections such as Groups, World Map, APT 
 
 ## Features
 
+- Spanish/English web interface: the sidebar **🌐 Idioma / Language** selector switches every view, table heading and the case handoff, like the rest of the Hunter suite. Spanish is the default.
 - Search groups by name or alias and filter by country or sector.
 - Combine multiple countries, sectors, and techniques, or narrow by ATT&CK group ID. The filters are reflected in the page URL so a search can be bookmarked or shared.
 - Compare up to five groups, including their common and unique techniques.
@@ -75,7 +76,9 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de la suite** expander links to the other apps, which must be started separately before opening their links.
+APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de la suite** / **Suite applications** expander links to the other apps, which must be started separately before opening their links.
+
+The web interface is available in Spanish (default) and English via the sidebar **🌐 Idioma / Language** selector; switching language keeps the current view and filters, and Navigator layer names/comments follow the selected language. Honestly scoped: dataset and source content (ATT&CK descriptions, EuRepoC/MISP/CISA records, public-source references) is shown as published, mostly in English; the CLI, the shared CSV export schema and low-level data-source error messages remain in Spanish.
 
 | Application | Default local URL | URL override in APTHunter |
 | --- | --- | --- |
@@ -87,13 +90,13 @@ APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de 
 
 URL overrides accept HTTP or HTTPS addresses without embedded credentials. Invalid overrides fall back to the default local URL.
 
-Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab diffs the two local snapshots by STIX ID, entirely offline. It shows added/removed/modified totals and counts per type for groups, techniques, malware, tools, and campaigns, plus a filterable detail table with each object's name, ATT&CK ID (when the object carries one), previous name for renames, and the top-level fields that changed; changes to other STIX objects (relationships, mitigations, tactics, ...) are summarized in a single line. A change that only bumps the STIX `modified` timestamp is not counted as a modification. Until the dataset has been updated once there is no previous snapshot, and the tab says so instead of reporting the whole dataset as added.
+Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** / **Check for updates** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** / **Changes** tab diffs the two local snapshots by STIX ID, entirely offline. It shows added/removed/modified totals and counts per type for groups, techniques, malware, tools, and campaigns, plus a filterable detail table with each object's name, ATT&CK ID (when the object carries one), previous name for renames, and the top-level fields that changed; changes to other STIX objects (relationships, mitigations, tactics, ...) are summarized in a single line. A change that only bumps the STIX `modified` timestamp is not counted as a modification. Until the dataset has been updated once there is no previous snapshot, and the tab says so instead of reporting the whole dataset as added.
 
-The **Navigator y cobertura** view exports an [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) layer (JSON, layer format 4.5) from three sources: one group's documented techniques, a comparison of two to five groups (each technique scored by how many of the compared groups use it), or a technique list typed in or imported from a ReverseHunter `hunter.bundle/v1` export. The same downloads are offered from the **Comparar** and **Técnicas → grupos** views. Techniques that are not in the local dataset are still exported, without a tactic, so a lead is never silently dropped. A layer shows documented technique use; it is investigative context, not attribution of any operation.
+The **Navigator y cobertura** / **Navigator & coverage** view exports an [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) layer (JSON, layer format 4.5) from three sources: one group's documented techniques, a comparison of two to five groups (each technique scored by how many of the compared groups use it), or a technique list typed in or imported from a ReverseHunter `hunter.bundle/v1` export. The same downloads are offered from the **Comparar** / **Compare** and **Técnicas → grupos** / **Techniques → groups** views. Techniques that are not in the local dataset are still exported, without a tactic, so a lead is never silently dropped. A layer shows documented technique use; it is investigative context, not attribution of any operation.
 
 The same view checks detection coverage: upload Sigma rules (`.yml`/`.yaml`, multi-document files included, or a JSON export with `tags`) such as DetectionHunter's experimental Sigma rules, and APTHunter compares their `attack.t####[.###]` tags against the target techniques entirely locally — rules are never executed or sent anywhere. A technique is **covered** when a rule carries its exact tag or its parent technique's tag, **partial** when only sub-technique tags exist for a parent target, and a **gap** when no supplied rule is tagged with it; tactic-only tags (`attack.execution`, …) never count as technique coverage. The view shows covered/partial/gap counts, a per-tactic breakdown, the matching rule titles as evidence, and downloads for a colour-coded Navigator coverage layer and a JSON report. Limits, honestly: parsing is tag-based and dependency-free, so Sigma YAML is not validated and detection logic is not evaluated — a tag is the rule author's claim and does not prove the rule would fire on real telemetry, and coverage says nothing about log sources, rule quality, or techniques nobody tagged.
 
-The **Técnicas → grupos** view answers the reverse question for ReverseHunter leads: given ATT&CK technique IDs (typed, arrived via `?view=techniques&techniques=T1055,T1547.001`, or imported from a ReverseHunter `hunter.bundle/v1` export), it lists the known groups documented as using them, ordered by overlap, with exact vs parent-technique matches marked. It is investigative context, never automatic attribution. The new file is written atomically so a failed update does not replace the current copy.
+The **Técnicas → grupos** / **Techniques → groups** view answers the reverse question for ReverseHunter leads: given ATT&CK technique IDs (typed, arrived via `?view=techniques&techniques=T1055,T1547.001`, or imported from a ReverseHunter `hunter.bundle/v1` export), it lists the known groups documented as using them, ordered by overlap, with exact vs parent-technique matches marked. It is investigative context, never automatic attribution. The new file is written atomically so a failed update does not replace the current copy.
 
 If the local bundle is missing or invalid, the app offers to download a validated copy. Network access is required only for this initial download and update checks.
 
@@ -166,7 +169,7 @@ requirements.txt        Python dependencies
 
 ## Public sources and local case handoff
 
-The **Fuentes** view adds two optional sources, loaded only after pressing **Consultar fuentes seleccionadas**:
+The **Fuentes** / **Sources** view adds two optional sources, loaded only after pressing **Consultar fuentes seleccionadas** / **Query selected sources**:
 
 | Source | Content and primary documentation | Limits |
 | --- | --- | --- |
@@ -175,7 +178,7 @@ The **Fuentes** view adds two optional sources, loaded only after pressing **Con
 
 Downloads use verified TLS, 5-second connect and 15-second read timeouts, an elapsed-time check while streaming, and refuse redirects. Each source reports its own failure. Search the loaded metadata locally; the display and handoff share the same explicit 25/100/500-result limit. A mention, alias or reference does not establish an incident, identity or attribution.
 
-Visible **Grupos** and **Fuentes** results publish a local search index and offer **Añadir al expediente**, selecting a case published by CaseHunter. Delivery is saved locally and imported when CaseHunter is running. Public-source results can also be downloaded as `hunter.bundle/v1`. The portable contract preserves stable IDs, title, source URL, observed date, publication date when known, entities, severity, kind and evidence references. ATT&CK group references do not invent an event date or country attribution.
+Visible **Grupos** / **Groups** and **Fuentes** / **Sources** results publish a local search index and offer **Añadir al expediente** / **Add to case**, selecting a case published by CaseHunter. Delivery is saved locally and imported when CaseHunter is running. Public-source results can also be downloaded as `hunter.bundle/v1`. The portable contract preserves stable IDs, title, source URL, observed date, publication date when known, entities, severity, kind and evidence references. ATT&CK group references do not invent an event date or country attribution.
 
 The shared exchange defaults to the sibling `HunterSuite/data` directory; set `HUNTER_SUITE_DIR` to use another directory (tests use temporary directories). The sidebar links to the local workspace at `http://127.0.0.1:8500`; override `HUNTERSUITE_URL` when needed. The hub and case application are started separately. No source download runs at startup.
 

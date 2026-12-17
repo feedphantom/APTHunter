@@ -10,6 +10,14 @@ been published yet.
 
 ### Added
 
+- Spanish/English web interface, matching the rest of the Hunter suite:
+  a sidebar **🌐 Idioma / Language** selector (Spanish by default)
+  translates every view, table heading, Navigator layer name/comment and
+  the CaseHunter handoff. Internal view values are language-independent,
+  so switching keeps the current view and filters. Dataset/source
+  content is shown as published; the CLI, the shared CSV schema and
+  low-level data-source error messages remain in Spanish.
+
 - Versioned-release groundwork: `VERSION`, this changelog and
   `RELEASING.md`, so HunterSuite can pin known-good combinations of the
   suite once tags are published.

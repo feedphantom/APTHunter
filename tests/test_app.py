@@ -79,7 +79,10 @@ class AppInterfaceTests(unittest.TestCase):
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
         app = AppTest.from_file("app.py", default_timeout=45).run()
-        app.sidebar.selectbox[0].select("Mobile").run()
+        domain_select = next(
+            item for item in app.sidebar.selectbox
+            if item.label == "Dataset ATT&CK")
+        domain_select.select("Mobile").run()
         self.assertEqual(len(app.exception), 0)
         if app.error:
             self.assertTrue(any("ATT&CK Mobile" in item.value for item in app.error))
@@ -218,6 +221,132 @@ class AppInterfaceTests(unittest.TestCase):
         app.run()
         self.assertEqual(len(app.exception), 0)
         self.assertIn("Incidentes enlazados", [item.label for item in app.metric])
+
+
+    def test_language_selector_switches_interface_between_spanish_and_english(self):
+        app = AppTest.from_file("app.py", default_timeout=45).run()
+        self.assertEqual(len(app.exception), 0)
+        language_select = app.sidebar.selectbox[0]
+        self.assertEqual(language_select.label, "🌐 Idioma / Language")
+        self.assertEqual(language_select.value, "es")
+        self.assertIn("Buscar grupos", [item.value for item in app.subheader])
+        self.assertEqual(app.sidebar.radio[0].label, "Sección")
+        self.assertIn("🗺️ Mapa mundial", app.sidebar.radio[0].options)
+
+        language_select.set_value("en").run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("Search groups", [item.value for item in app.subheader])
+        self.assertEqual(app.sidebar.radio[0].label, "Section")
+        self.assertIn("🗺️ World map", app.sidebar.radio[0].options)
+        self.assertIn("🧬 Techniques → groups", app.sidebar.radio[0].options)
+        # The internal view value is language-independent.
+        self.assertEqual(app.sidebar.radio[0].value, "🔎 Grupos")
+        self.assertTrue(
+            {"Groups", "Techniques", "Campaigns"}.issubset(
+                {item.label for item in app.metric}))
+        self.assertTrue(
+            {"Countries", "Sectors", "Documented techniques"}.issubset(
+                {item.label for item in app.multiselect}))
+        self.assertIn("Add to case", [item.label for item in app.expander])
+        self.assertTrue(any(
+            "result(s)" in item.value for item in app.caption))
+
+        # A fresh session defaults back to Spanish. (AppTest cannot
+        # re-run the same tree after format_func labels change language,
+        # even though the widget values are stable in a real session.)
+        spanish = AppTest.from_file("app.py", default_timeout=45).run()
+        self.assertEqual(len(spanish.exception), 0)
+        self.assertIn("Buscar grupos",
+                      [item.value for item in spanish.subheader])
+        self.assertIn("Añadir al expediente",
+                      [item.label for item in spanish.expander])
+
+    def test_english_techniques_to_groups_and_navigator_coverage(self):
+        app = AppTest.from_file("app.py", default_timeout=45)
+        app.session_state["ui_language"] = "en"
+        app.session_state["active_section"] = "🧬 Técnicas → grupos"
+        app.session_state["reverse_techniques"] = "T1059.001"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("Which groups use these techniques",
+                      [item.value for item in app.subheader])
+        self.assertTrue(any(
+            "group(s) documented with any of: T1059.001" in item.value
+            for item in app.caption))
+        self.assertTrue(any(
+            "never automatic attribution" in item.value
+            for item in app.caption))
+        columns = list(app.dataframe[0].value.columns)
+        self.assertTrue({"Group", "Matches", "Matching techniques"}
+                        .issubset(columns))
+
+        app = AppTest.from_file("app.py", default_timeout=45)
+        app.session_state["ui_language"] = "en"
+        app.session_state["active_section"] = "🧭 Navigator y cobertura"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("ATT&CK Navigator layer and Sigma coverage",
+                      [item.value for item in app.subheader])
+        source_radio = next(
+            item for item in app.radio if item.label == "Target techniques")
+        self.assertIn("Group comparison", source_radio.options)
+        self.assertTrue(any(
+            "target technique(s): T1059.001" in item.value
+            for item in app.caption))
+
+    def test_english_changes_view_and_public_sources(self):
+        with open(os.path.join(self.data_directory,
+                               "enterprise-attack.json"),
+                  encoding="utf-8") as handle:
+            current = json.load(handle)
+        previous = json.loads(json.dumps(current))
+        for obj in previous["objects"]:
+            if obj["type"] == "intrusion-set":
+                obj["description"] = "Previous fixture description."
+        with open(os.path.join(self.data_directory,
+                               "enterprise-attack.previous.json"),
+                  "w", encoding="utf-8") as handle:
+            json.dump(previous, handle)
+
+        app = AppTest.from_file("app.py", default_timeout=45)
+        app.session_state["ui_language"] = "en"
+        app.session_state["active_section"] = "🗂️ Cambios"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("Changes between versions",
+                      [item.value for item in app.subheader])
+        metrics = {item.label: item.value for item in app.metric}
+        self.assertEqual(metrics["Added"], "0")
+        self.assertEqual(metrics["Removed"], "0")
+        self.assertEqual(metrics["Changed"], "1")
+        counts = app.dataframe[0].value
+        self.assertEqual(
+            {row["Type"] for _, row in counts.iterrows()},
+            {"Groups", "Techniques", "Malware", "Tools", "Campaigns"})
+        change_radio = next(
+            item for item in app.radio if item.label == "Change type")
+        self.assertEqual(list(change_radio.options),
+                         ["Added", "Removed", "Changed"])
+        type_select = next(
+            item for item in app.selectbox if item.label == "Object type")
+        self.assertIn("All", type_select.options)
+
+        app = AppTest.from_file("app.py", default_timeout=45)
+        app.session_state["ui_language"] = "en"
+        app.session_state["active_section"] = "📡 Fuentes"
+        app.session_state["public_intel_results"] = {
+            "Fixture": {"status": "success",
+                        "observed_at": "2026-12-02T00:00:00Z",
+                        "items": [{"id": "fixture", "title": "Example",
+                                   "source": "Fixture",
+                                   "source_url": "https://example.org",
+                                   "kind": "public-report"}]}}
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("Query selected sources",
+                      [button.label for button in app.button])
+        self.assertIn("Add to case", [item.label for item in app.expander])
+
 
 
 if __name__ == "__main__":
