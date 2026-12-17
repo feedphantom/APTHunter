@@ -2,9 +2,12 @@ import json
 import unittest
 import os
 import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
+
+APP_PATH = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
 class AppInterfaceTests(unittest.TestCase):
@@ -32,7 +35,7 @@ class AppInterfaceTests(unittest.TestCase):
 
     @patch("apt_hunter.public_sources._read")
     def test_public_sources_section_is_on_demand(self, read):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "📡 Fuentes"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -40,7 +43,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Consultar fuentes seleccionadas", [button.label for button in app.button])
 
     def test_loaded_source_offers_case_handoff_without_fetching(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "📡 Fuentes"
         app.session_state["public_intel_results"] = {"Fixture": {"status": "success", "observed_at": "2026-12-02T00:00:00Z", "items": [{"id": "fixture", "title": "Example", "source": "Fixture", "source_url": "https://example.org", "kind": "public-report"}]}}
         app.run()
@@ -48,7 +51,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Añadir al expediente", [expander.label for expander in app.expander])
 
     def test_app_renders_all_feature_tabs_without_exceptions(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🔎 Grupos"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -60,14 +63,14 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertTrue({"Países", "Sectores", "Técnicas documentadas"}.issubset(labels))
 
     def test_search_filter_reruns_and_keeps_query(self):
-        app = AppTest.from_file("app.py", default_timeout=45).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         app.text_input[0].set_value("APT29").run()
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(app.session_state["group_query"], "APT29")
         self.assertIn("1 resultado(s)", [item.value for item in app.caption])
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
-        app = AppTest.from_file("app.py", default_timeout=45).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         app.sidebar.selectbox[0].select("Mobile").run()
         self.assertEqual(len(app.exception), 0)
         if app.error:
@@ -76,7 +79,7 @@ class AppInterfaceTests(unittest.TestCase):
             self.assertTrue(any("Dominio seleccionado:" in item.value and "Mobile" in item.value for item in app.caption))
 
     def test_map_renders_country_attributions(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🗺️ Mapa mundial"
         app.session_state["misp_map_rows"] = [{
             "iso3": "CHN", "country": "China", "group_id": "intrusion-set--1",
@@ -88,7 +91,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Países con atribuciones", [item.label for item in app.metric])
 
     def test_changes_view_without_previous_snapshot_explains_first_update(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🗂️ Cambios"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -143,7 +146,7 @@ class AppInterfaceTests(unittest.TestCase):
                       "w", encoding="utf-8") as handle:
                 json.dump({"type": "bundle", "objects": objects}, handle)
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🗂️ Cambios"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -191,7 +194,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertEqual(list(filtered_detail["Nombre"]), ["Tool New"])
 
     def test_activity_page_renders_timeline_and_target_country_map(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "📅 Actividad APT"
         app.session_state["eurepoc_events"] = []
         app.session_state["eurepoc_matched_events"] = [{
