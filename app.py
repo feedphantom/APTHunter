@@ -27,6 +27,15 @@ from apt_hunter.core import (
 )
 from apt_hunter.output import csv_rows, html_report
 from apt_hunter.reverse import groups_for_techniques, parse_bundle_techniques, parse_technique_ids
+from apt_hunter.navigator import (
+    comparison_layer,
+    coverage_layer,
+    coverage_report,
+    group_layer,
+    group_technique_ids,
+    parse_sigma_rules,
+    techniques_layer,
+)
 from apt_hunter.filters import filter_groups, find_group_by_alias
 from apt_hunter.sources import (
     load_cisa_kev,
@@ -101,7 +110,7 @@ selected_domain = st.sidebar.selectbox(
 st.sidebar.divider()
 st.sidebar.markdown("#### Navegación")
 _VIEWS = [
-        "🔎 Grupos", "🧬 Técnicas → grupos", "🗺️ Mapa mundial", "📅 Actividad APT", "⚖️ Comparar", "🕸️ Relaciones",
+        "🔎 Grupos", "🧬 Técnicas → grupos", "🗺️ Mapa mundial", "📅 Actividad APT", "⚖️ Comparar", "🧭 Navigator y cobertura", "🕸️ Relaciones",
         "🛡️ ATT&CK", "🦠 Malware", "🧰 Herramientas", "🎯 Campañas",
         "🗂️ Cambios", "🛡️ Vulnerabilidades", "🧬 Malpedia", "📥 Datos propios",
         "📊 Estadísticas", "📡 Fuentes",
@@ -437,6 +446,17 @@ if active_view == "🧬 Técnicas → grupos":
             )
         else:
             st.info("Ningún grupo del dataset usa esas técnicas.")
+        st.download_button(
+            "Descargar capa ATT&CK Navigator (JSON)",
+            data=json.dumps(techniques_layer(
+                indexes, queried, name="APTHunter · técnicas ReverseHunter",
+                domain=selected_domain,
+                comment="Técnica indicada manualmente o importada de un "
+                        "bundle de ReverseHunter."),
+                ensure_ascii=False, indent=2).encode("utf-8"),
+            file_name="apthunter-tecnicas.navigator.json",
+            mime="application/json", key="reverse_navigator_layer",
+        )
     else:
         st.info("Introduce al menos una técnica, por ejemplo T1055.")
 
@@ -741,7 +761,173 @@ if active_view == "⚖️ Comparar":
             unique = set(_values(group.get("techniques"))) - shared
             column.markdown(f"**Solo en {group.get('name', group['id'])}**")
             column.write(" · ".join(sorted(unique, key=str.casefold)) or "Sin técnicas exclusivas")
+        st.download_button(
+            "Descargar capa ATT&CK Navigator de la comparación (JSON)",
+            data=json.dumps(comparison_layer(
+                indexes, selected_group_ids, domain=selected_domain),
+                ensure_ascii=False, indent=2).encode("utf-8"),
+            file_name="apthunter-comparacion.navigator.json",
+            mime="application/json", key="compare_navigator_layer",
+        )
+        st.caption(
+            "En la capa, la puntuación de cada técnica es cuántos de los "
+            "grupos comparados la usan según ATT&CK.")
 
+
+if active_view == "🧭 Navigator y cobertura":
+    st.subheader("Capa ATT&CK Navigator y cobertura Sigma")
+    st.caption(
+        "Exporta una capa para ATT&CK Navigator (formato 4.5) desde un "
+        "grupo, una comparación o técnicas de ReverseHunter, y contrasta "
+        "esas técnicas con las reglas Sigma que subas (por ejemplo el "
+        "export experimental de DetectionHunter). Todo se procesa en "
+        "local: las reglas no se ejecutan ni salen de tu equipo. La "
+        "cobertura es por etiquetas `attack.t####` de cada regla: una "
+        "etiqueta es lo que declara su autor, no prueba que la regla "
+        "dispare. Sin atribución automática: es contexto documentado.")
+    source_kind = st.radio(
+        "Técnicas objetivo",
+        ["Grupo", "Comparación de grupos", "Técnicas (ReverseHunter/manual)"],
+        horizontal=True, key="coverage_source",
+    )
+    target_ids: list[str] = []
+    target_label = ""
+    layer = None
+    group_options = [group["id"] for group in groups]
+    group_name = lambda gid: indexes["by_id"].get(gid, {}).get("name", gid)
+    if source_kind == "Grupo":
+        chosen = st.selectbox(
+            "Grupo", group_options, format_func=group_name,
+            key="coverage_group")
+        if chosen:
+            target_ids = group_technique_ids(indexes, chosen)
+            target_label = group_name(chosen)
+            layer = group_layer(indexes, chosen, domain=selected_domain)
+    elif source_kind == "Comparación de grupos":
+        chosen_many = st.multiselect(
+            "Elige entre 2 y 5 grupos", group_options,
+            format_func=group_name, max_selections=5,
+            key="coverage_compare_groups")
+        if len(chosen_many) >= 2:
+            target_ids = sorted({tid for gid in chosen_many
+                                 for tid in group_technique_ids(indexes, gid)})
+            target_label = ", ".join(group_name(gid) for gid in chosen_many)
+            layer = comparison_layer(
+                indexes, chosen_many, domain=selected_domain)
+        else:
+            st.info("Selecciona al menos dos grupos.")
+    else:
+        manual_ids = st.text_input(
+            "Técnicas ATT&CK (separadas por comas)",
+            value=", ".join(parse_technique_ids(
+                st.query_params.get("techniques", ""))),
+            placeholder="T1055, T1547.001, T1071.001",
+            key="coverage_techniques")
+        bundle_upload = st.file_uploader(
+            "…o importa un bundle de ReverseHunter (hunter.bundle/v1)",
+            type=["json"], key="coverage_bundle")
+        target_ids = parse_technique_ids(manual_ids)
+        if bundle_upload is not None:
+            from_bundle = parse_bundle_techniques(bundle_upload.getvalue())
+            if from_bundle:
+                target_ids = sorted(set(target_ids) | set(from_bundle))
+                st.caption(f"Técnicas del bundle: {', '.join(from_bundle)}")
+            else:
+                st.warning("No se han encontrado técnicas en ese bundle.")
+        target_label = "técnicas indicadas"
+        if target_ids:
+            layer = techniques_layer(
+                indexes, target_ids,
+                name="APTHunter · técnicas ReverseHunter",
+                domain=selected_domain,
+                comment="Técnica indicada manualmente o importada de un "
+                        "bundle de ReverseHunter.")
+    if target_ids and layer is not None:
+        st.caption(
+            f"{len(target_ids):,} técnica(s) objetivo: "
+            f"{', '.join(target_ids)}")
+        st.download_button(
+            "Descargar capa ATT&CK Navigator (JSON)",
+            data=json.dumps(layer, ensure_ascii=False, indent=2).encode("utf-8"),
+            file_name="apthunter.navigator.json",
+            mime="application/json", key="coverage_navigator_layer")
+        sigma_uploads = st.file_uploader(
+            "Reglas Sigma de DetectionHunter (.yml/.yaml/.json, "
+            "puedes subir varias)",
+            type=["yml", "yaml", "json", "txt"],
+            accept_multiple_files=True, key="coverage_sigma")
+        rules = []
+        for upload in sigma_uploads or []:
+            rules.extend(parse_sigma_rules(
+                upload.getvalue(), source=upload.name))
+        if sigma_uploads and not rules:
+            st.warning(
+                "No se han reconocido reglas Sigma en los archivos: se "
+                "buscan documentos con `title:` y etiquetas "
+                "`attack.t####`/`attack.<táctica>`.")
+        if rules:
+            report = coverage_report(indexes, target_ids, rules)
+            summary = report["summary"]
+            metric_cols = st.columns(5)
+            metric_cols[0].metric("Reglas Sigma", report["rules_total"])
+            metric_cols[1].metric("Cubiertas", summary["covered"])
+            metric_cols[2].metric("Parciales", summary["partial"])
+            metric_cols[3].metric("Huecos", summary["gap"])
+            metric_cols[4].metric(
+                "Cobertura", f"{summary['coverage_percent']:.1f} %")
+            st.caption(
+                "Cubierta = etiqueta exacta o de la técnica madre. "
+                "Parcial = solo hay etiquetas de subtécnicas. "
+                "Hueco = ninguna regla subida lleva esa etiqueta. "
+                f"Reglas sin etiqueta de técnica: "
+                f"{report['rules_without_technique_tag']} "
+                f"(solo táctica: {report['rules_tactic_only']}). "
+                "Las etiquetas de táctica solas no cubren técnicas.")
+            status_label = {"covered": "✅ Cubierta",
+                            "partial": "🟡 Parcial", "gap": "🔴 Hueco"}
+            st.dataframe(
+                pd.DataFrame([{
+                    "Estado": status_label[row["status"]],
+                    "Técnica": row["technique"],
+                    "Nombre": row["name"] or "— (fuera del dataset local)",
+                    "Tácticas": ", ".join(row["tactics"]) or "—",
+                    "Reglas Sigma": ", ".join(row["rules"]) or "—",
+                } for row in report["rows"]]),
+                hide_index=True, width="stretch")
+            if report["by_tactic"]:
+                st.markdown("**Por táctica**")
+                st.dataframe(
+                    pd.DataFrame([{
+                        "Táctica": tactic,
+                        "Cubiertas": counts["covered"],
+                        "Parciales": counts["partial"],
+                        "Huecos": counts["gap"],
+                    } for tactic, counts in report["by_tactic"].items()]),
+                    hide_index=True, width="stretch")
+            if report["tagged_outside_target"]:
+                st.caption(
+                    "Técnicas etiquetadas en tus reglas fuera del "
+                    "objetivo: "
+                    + ", ".join(report["tagged_outside_target"]))
+            download_cols = st.columns(2)
+            download_cols[0].download_button(
+                "Descargar capa Navigator de cobertura (JSON)",
+                data=json.dumps(coverage_layer(
+                    indexes, report,
+                    name=f"APTHunter · cobertura Sigma · {target_label}",
+                    domain=selected_domain),
+                    ensure_ascii=False, indent=2).encode("utf-8"),
+                file_name="apthunter-cobertura.navigator.json",
+                mime="application/json", key="coverage_layer_download")
+            download_cols[1].download_button(
+                "Descargar informe de cobertura (JSON)",
+                data=json.dumps(report, ensure_ascii=False,
+                                indent=2).encode("utf-8"),
+                file_name="apthunter-cobertura.json",
+                mime="application/json", key="coverage_report_download")
+    elif source_kind != "Comparación de grupos":
+        st.info("Elige un objetivo con técnicas para exportar la capa "
+                "y analizar la cobertura.")
 
 if active_view == "🕸️ Relaciones":
     st.subheader("Explorar relaciones")
