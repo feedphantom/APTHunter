@@ -70,7 +70,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("1 resultado(s)", [item.value for item in app.caption])
 
     def test_navigator_coverage_view_renders_group_layer(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🧭 Navigator y cobertura"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -81,7 +81,7 @@ class AppInterfaceTests(unittest.TestCase):
             for item in app.caption))
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
-        app = AppTest.from_file("app.py", default_timeout=45).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         domain_select = next(
             item for item in app.sidebar.selectbox
             if item.label == "Dataset ATT&CK")
@@ -227,7 +227,7 @@ class AppInterfaceTests(unittest.TestCase):
 
 
     def test_language_selector_switches_interface_between_spanish_and_english(self):
-        app = AppTest.from_file("app.py", default_timeout=45).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         self.assertEqual(len(app.exception), 0)
         language_select = app.sidebar.selectbox[0]
         self.assertEqual(language_select.label, "🌐 Idioma / Language")
@@ -257,7 +257,7 @@ class AppInterfaceTests(unittest.TestCase):
         # A fresh session defaults back to Spanish. (AppTest cannot
         # re-run the same tree after format_func labels change language,
         # even though the widget values are stable in a real session.)
-        spanish = AppTest.from_file("app.py", default_timeout=45).run()
+        spanish = AppTest.from_file(APP_PATH, default_timeout=45).run()
         self.assertEqual(len(spanish.exception), 0)
         self.assertIn("Buscar grupos",
                       [item.value for item in spanish.subheader])
@@ -265,7 +265,7 @@ class AppInterfaceTests(unittest.TestCase):
                       [item.label for item in spanish.expander])
 
     def test_english_techniques_to_groups_and_navigator_coverage(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "🧬 Técnicas → grupos"
         app.session_state["reverse_techniques"] = "T1059.001"
@@ -283,7 +283,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertTrue({"Group", "Matches", "Matching techniques"}
                         .issubset(columns))
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "🧭 Navigator y cobertura"
         app.run()
@@ -311,7 +311,7 @@ class AppInterfaceTests(unittest.TestCase):
                   "w", encoding="utf-8") as handle:
             json.dump(previous, handle)
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "🗂️ Cambios"
         app.run()
@@ -334,7 +334,7 @@ class AppInterfaceTests(unittest.TestCase):
             item for item in app.selectbox if item.label == "Object type")
         self.assertIn("All", type_select.options)
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "📡 Fuentes"
         app.session_state["public_intel_results"] = {
