@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to APTHunter are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+See `RELEASING.md` for how a release is cut; no tag or GitHub Release has
+been published yet.
+
+## [Unreleased]
+
+### Added
+
+- Spanish/English web interface, matching the rest of the Hunter suite:
+  a sidebar **🌐 Idioma / Language** selector (Spanish by default)
+  translates every view, table heading, Navigator layer name/comment and
+  the CaseHunter handoff. Internal view values are language-independent,
+  so switching keeps the current view and filters. Dataset/source
+  content is shown as published; the CLI, the shared CSV schema and
+  low-level data-source error messages remain in Spanish.
+
+- Versioned-release groundwork: `VERSION`, this changelog and
+  `RELEASING.md`, so HunterSuite can pin known-good combinations of the
+  suite once tags are published.
+- Shared-code divergence check: `shared_code_manifest.json` pins the
+  SHA-256 of `hunter_common.py` and `hunter_bridge.py` (copied across the
+  suite) and `tests/test_shared_code_manifest.py` enforces it in the
+  existing CI, with any pre-existing divergence recorded explicitly.
+
+- ATT&CK Navigator layer export and Sigma coverage-gap view.
+- Reverse "techniques → groups" view for technique IDs coming from ReverseHunter or entered manually (context only, no automatic attribution).
+- Diff of ATT&CK snapshots by entity type.
+- Shared code unified across the suite: every repository now carries
+  the same `hunter_common.py` (suite sidebar includes ReverseHunter)
+  and the same `hunter_bridge.py` (including the prior-mentions
+  helpers), with `shared_code_manifest.json` back to `canonical`
+  for both files. No behaviour change beyond the sidebar entry and
+  the newly available bridge helpers.
+
+## [0.1.0] - baseline (not yet tagged)
+
+- Baseline recorded for the existing local-first application, before the
+  first published release. Where the package already defined
+  `__version__`, `VERSION` matches it.
