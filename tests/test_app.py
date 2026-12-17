@@ -70,8 +70,11 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("1 resultado(s)", [item.value for item in app.caption])
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
-        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
-        app.sidebar.selectbox[0].select("Mobile").run()
+        app = AppTest.from_file("app.py", default_timeout=45).run()
+        domain_select = next(
+            item for item in app.sidebar.selectbox
+            if item.label == "Dataset ATT&CK")
+        domain_select.select("Mobile").run()
         self.assertEqual(len(app.exception), 0)
         if app.error:
             self.assertTrue(any("ATT&CK Mobile" in item.value for item in app.error))
