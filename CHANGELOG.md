@@ -8,6 +8,8 @@ been published yet.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
 
 - Spanish/English web interface, matching the rest of the Hunter suite:
@@ -35,6 +37,15 @@ been published yet.
   helpers), with `shared_code_manifest.json` back to `canonical`
   for both files. No behaviour change beyond the sidebar entry and
   the newly available bridge helpers.
+
+### Changed
+
+- Dependencies updated through Dependabot's `python-minor-and-patch`
+  group (25 minor/patch updates), notably Streamlit 1.50.0 → 1.68.0.
+  `numpy` is pinned by `python_version` in `requirements.txt`
+  (2.5.5 on Python >= 3.12, 2.4.6 on Python < 3.12) so the Python 3.11
+  CI job keeps a compatible build; no application behaviour change is
+  intended beyond the updated libraries.
 
 ## [0.1.0] - baseline (not yet tagged)
 
