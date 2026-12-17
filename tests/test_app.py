@@ -17,7 +17,7 @@ class AppInterfaceTests(unittest.TestCase):
         objects = [
             {"type": "x-mitre-matrix", "id": "x-mitre-matrix--1", "name": "Enterprise"},
             {"type": "intrusion-set", "id": "intrusion-set--1", "name": "APT29", "aliases": ["APT29", "Cozy Bear"], "description": "Fixture group.", "external_references": [{"url": "https://attack.mitre.org/groups/G0016/"}]},
-            {"type": "attack-pattern", "id": "attack-pattern--1", "name": "Fixture Technique", "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "execution"}]},
+            {"type": "attack-pattern", "id": "attack-pattern--1", "name": "Fixture Technique", "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "execution"}], "external_references": [{"source_name": "mitre-attack", "external_id": "T1059.001", "url": "https://attack.mitre.org/techniques/T1059/001/"}]},
             {"type": "relationship", "id": "relationship--1", "relationship_type": "uses", "source_ref": "intrusion-set--1", "target_ref": "attack-pattern--1"},
         ]
         objects.extend(
@@ -65,6 +65,17 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(app.session_state["group_query"], "APT29")
         self.assertIn("1 resultado(s)", [item.value for item in app.caption])
+
+    def test_navigator_coverage_view_renders_group_layer(self):
+        app = AppTest.from_file("app.py", default_timeout=45)
+        app.session_state["active_section"] = "🧭 Navigator y cobertura"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("🧭 Navigator y cobertura",
+                      app.sidebar.radio[0].options)
+        self.assertTrue(any(
+            "1 técnica(s) objetivo: T1059.001" in item.value
+            for item in app.caption))
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
         app = AppTest.from_file("app.py", default_timeout=45).run()

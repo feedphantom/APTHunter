@@ -28,6 +28,7 @@ The sidebar organizes the explorer into sections such as Groups, World Map, APT 
 - Search groups by name or alias and filter by country or sector.
 - Combine multiple countries, sectors, and techniques, or narrow by ATT&CK group ID. The filters are reflected in the page URL so a search can be bookmarked or shared.
 - Compare up to five groups, including their common and unique techniques.
+- Export ATT&CK Navigator layers (layer format 4.5) from a group, a group comparison, or ReverseHunter technique leads, and check Sigma detection coverage against them, with gaps marked.
 - Follow relationships from a group to techniques, malware, tools, and campaigns, then see other groups connected to an entity.
 - Explore ATT&CK tactics, techniques, mitigations, malware, tools, and campaigns.
 - Review group descriptions, aliases, relationships, and MITRE references.
@@ -87,6 +88,10 @@ APTHunter binds to `127.0.0.1:8501` by default. The sidebar's **Aplicaciones de 
 URL overrides accept HTTP or HTTPS addresses without embedded credentials. Invalid overrides fall back to the default local URL.
 
 Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** tab diffs the two local snapshots by STIX ID, entirely offline. It shows added/removed/modified totals and counts per type for groups, techniques, malware, tools, and campaigns, plus a filterable detail table with each object's name, ATT&CK ID (when the object carries one), previous name for renames, and the top-level fields that changed; changes to other STIX objects (relationships, mitigations, tactics, ...) are summarized in a single line. A change that only bumps the STIX `modified` timestamp is not counted as a modification. Until the dataset has been updated once there is no previous snapshot, and the tab says so instead of reporting the whole dataset as added.
+
+The **Navigator y cobertura** view exports an [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) layer (JSON, layer format 4.5) from three sources: one group's documented techniques, a comparison of two to five groups (each technique scored by how many of the compared groups use it), or a technique list typed in or imported from a ReverseHunter `hunter.bundle/v1` export. The same downloads are offered from the **Comparar** and **Técnicas → grupos** views. Techniques that are not in the local dataset are still exported, without a tactic, so a lead is never silently dropped. A layer shows documented technique use; it is investigative context, not attribution of any operation.
+
+The same view checks detection coverage: upload Sigma rules (`.yml`/`.yaml`, multi-document files included, or a JSON export with `tags`) such as DetectionHunter's experimental Sigma rules, and APTHunter compares their `attack.t####[.###]` tags against the target techniques entirely locally — rules are never executed or sent anywhere. A technique is **covered** when a rule carries its exact tag or its parent technique's tag, **partial** when only sub-technique tags exist for a parent target, and a **gap** when no supplied rule is tagged with it; tactic-only tags (`attack.execution`, …) never count as technique coverage. The view shows covered/partial/gap counts, a per-tactic breakdown, the matching rule titles as evidence, and downloads for a colour-coded Navigator coverage layer and a JSON report. Limits, honestly: parsing is tag-based and dependency-free, so Sigma YAML is not validated and detection logic is not evaluated — a tag is the rule author's claim and does not prove the rule would fire on real telemetry, and coverage says nothing about log sources, rule quality, or techniques nobody tagged.
 
 The **Técnicas → grupos** view answers the reverse question for ReverseHunter leads: given ATT&CK technique IDs (typed, arrived via `?view=techniques&techniques=T1055,T1547.001`, or imported from a ReverseHunter `hunter.bundle/v1` export), it lists the known groups documented as using them, ordered by overlap, with exact vs parent-technique matches marked. It is investigative context, never automatic attribution. The new file is written atomically so a failed update does not replace the current copy.
 
@@ -149,6 +154,8 @@ apt_hunter/
   core.py               Shared validation, loading, indexing, and normalization
   sources.py            CISA, EuRepoC, NVD, CVE List, Malpedia, and custom import adapters
   filters.py            Shared group filters
+  reverse.py            Reverse technique-to-groups lookup for ReverseHunter leads
+  navigator.py          ATT&CK Navigator layer export and Sigma coverage analysis
   output.py             Shared formatting, CSV schema, and HTML reports
 data/
   choices.json          Common search choices
