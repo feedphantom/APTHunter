@@ -2,9 +2,12 @@ import json
 import unittest
 import os
 import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
+
+APP_PATH = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
 class AppInterfaceTests(unittest.TestCase):
@@ -32,7 +35,7 @@ class AppInterfaceTests(unittest.TestCase):
 
     @patch("apt_hunter.public_sources._read")
     def test_public_sources_section_is_on_demand(self, read):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "📡 Fuentes"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -40,7 +43,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Consultar fuentes seleccionadas", [button.label for button in app.button])
 
     def test_loaded_source_offers_case_handoff_without_fetching(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "📡 Fuentes"
         app.session_state["public_intel_results"] = {"Fixture": {"status": "success", "observed_at": "2026-12-02T00:00:00Z", "items": [{"id": "fixture", "title": "Example", "source": "Fixture", "source_url": "https://example.org", "kind": "public-report"}]}}
         app.run()
@@ -48,7 +51,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Añadir al expediente", [expander.label for expander in app.expander])
 
     def test_app_renders_all_feature_tabs_without_exceptions(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🔎 Grupos"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -60,14 +63,14 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertTrue({"Países", "Sectores", "Técnicas documentadas"}.issubset(labels))
 
     def test_search_filter_reruns_and_keeps_query(self):
-        app = AppTest.from_file("app.py", default_timeout=45).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         app.text_input[0].set_value("APT29").run()
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(app.session_state["group_query"], "APT29")
         self.assertIn("1 resultado(s)", [item.value for item in app.caption])
 
     def test_navigator_coverage_view_renders_group_layer(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🧭 Navigator y cobertura"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -78,7 +81,7 @@ class AppInterfaceTests(unittest.TestCase):
             for item in app.caption))
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
-        app = AppTest.from_file("app.py", default_timeout=45).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         domain_select = next(
             item for item in app.sidebar.selectbox
             if item.label == "Dataset ATT&CK")
@@ -90,7 +93,7 @@ class AppInterfaceTests(unittest.TestCase):
             self.assertTrue(any("Dominio seleccionado:" in item.value and "Mobile" in item.value for item in app.caption))
 
     def test_map_renders_country_attributions(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🗺️ Mapa mundial"
         app.session_state["misp_map_rows"] = [{
             "iso3": "CHN", "country": "China", "group_id": "intrusion-set--1",
@@ -102,7 +105,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Países con atribuciones", [item.label for item in app.metric])
 
     def test_changes_view_without_previous_snapshot_explains_first_update(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🗂️ Cambios"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -157,7 +160,7 @@ class AppInterfaceTests(unittest.TestCase):
                       "w", encoding="utf-8") as handle:
                 json.dump({"type": "bundle", "objects": objects}, handle)
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🗂️ Cambios"
         app.run()
         self.assertEqual(len(app.exception), 0)
@@ -205,7 +208,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertEqual(list(filtered_detail["Nombre"]), ["Tool New"])
 
     def test_activity_page_renders_timeline_and_target_country_map(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "📅 Actividad APT"
         app.session_state["eurepoc_events"] = []
         app.session_state["eurepoc_matched_events"] = [{
@@ -224,7 +227,7 @@ class AppInterfaceTests(unittest.TestCase):
 
 
     def test_language_selector_switches_interface_between_spanish_and_english(self):
-        app = AppTest.from_file("app.py", default_timeout=45).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         self.assertEqual(len(app.exception), 0)
         language_select = app.sidebar.selectbox[0]
         self.assertEqual(language_select.label, "🌐 Idioma / Language")
@@ -254,7 +257,7 @@ class AppInterfaceTests(unittest.TestCase):
         # A fresh session defaults back to Spanish. (AppTest cannot
         # re-run the same tree after format_func labels change language,
         # even though the widget values are stable in a real session.)
-        spanish = AppTest.from_file("app.py", default_timeout=45).run()
+        spanish = AppTest.from_file(APP_PATH, default_timeout=45).run()
         self.assertEqual(len(spanish.exception), 0)
         self.assertIn("Buscar grupos",
                       [item.value for item in spanish.subheader])
@@ -262,7 +265,7 @@ class AppInterfaceTests(unittest.TestCase):
                       [item.label for item in spanish.expander])
 
     def test_english_techniques_to_groups_and_navigator_coverage(self):
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "🧬 Técnicas → grupos"
         app.session_state["reverse_techniques"] = "T1059.001"
@@ -280,7 +283,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertTrue({"Group", "Matches", "Matching techniques"}
                         .issubset(columns))
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "🧭 Navigator y cobertura"
         app.run()
@@ -308,7 +311,7 @@ class AppInterfaceTests(unittest.TestCase):
                   "w", encoding="utf-8") as handle:
             json.dump(previous, handle)
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "🗂️ Cambios"
         app.run()
@@ -331,7 +334,7 @@ class AppInterfaceTests(unittest.TestCase):
             item for item in app.selectbox if item.label == "Object type")
         self.assertIn("All", type_select.options)
 
-        app = AppTest.from_file("app.py", default_timeout=45)
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["ui_language"] = "en"
         app.session_state["active_section"] = "📡 Fuentes"
         app.session_state["public_intel_results"] = {
