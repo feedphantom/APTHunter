@@ -198,7 +198,8 @@ def group_layer(index: dict, group_id: str, *, domain: str = "Enterprise",
 
 def comparison_layer(index: dict, group_ids: Iterable[str], *,
                      domain: str = "Enterprise",
-                     attack_version: str | None = None) -> dict:
+                     attack_version: str | None = None,
+                     name: str = "APTHunter · comparación de grupos") -> dict:
     """Layer scoring each technique by how many compared groups use it."""
     by_id = index.get("by_id", {})
     names: dict[str, str] = {}
@@ -220,7 +221,7 @@ def comparison_layer(index: dict, group_ids: Iterable[str], *,
         for technique_id, group_names in users.items()
     }
     return navigator_layer(
-        index, "APTHunter · comparación de grupos", scored, domain=domain,
+        index, name, scored, domain=domain,
         attack_version=attack_version,
         description="Score = number of compared groups documented as "
                     "using the technique ("
