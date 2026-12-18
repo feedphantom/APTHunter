@@ -1,0 +1,81 @@
+# Changelog
+
+All notable changes to APTHunter are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+See `RELEASING.md` for how a release is cut; no tag or GitHub Release has
+been published yet.
+
+## [Unreleased]
+
+### Added
+
+- ATT&CK Navigator layers now record their provenance: the origin
+  (group, comparison, selected techniques or Sigma coverage) and the
+  export date are written to the layer description, the layer
+  metadata, and every technique's comment and metadata, in the
+  selected interface language (Spanish/English). Layer names,
+  comments, descriptions and legends follow the language selector in
+  every view that offers a layer download. When the local bundle
+  carries an `x-mitre-collection` object, its ATT&CK release version
+  populates `versions.attack`; otherwise the field is omitted instead
+  of guessing a release from the STIX spec version. A local
+  structural validator (`validate_navigator_layer`) checks layers
+  against the public Navigator format; it does not contact Navigator.
+- Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux plus `run.ps1` and `requirements-lock.txt` added.
+
+- Dataset status screen (**💾 Dataset**): local MITRE copy version, date
+  (download sidecar `data/<domain>.meta.json`, or the file date labelled
+  as such for older copies), age/staleness warning, size, fingerprint,
+  active counts per type and previous-snapshot diff totals. Update check
+  shows a change-summary preview before applying; applying retains the
+  previous snapshot as before. No network request happens until the user
+  explicitly checks for an update.
+
+- `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
+  tab, synthetic reproducers only) and issue/PR templates.
+
+## [0.2.0] - 2026-12-17
+
+### Added
+
+- Spanish/English web interface, matching the rest of the Hunter suite:
+  a sidebar **🌐 Idioma / Language** selector (Spanish by default)
+  translates every view, table heading, Navigator layer name/comment and
+  the CaseHunter handoff. Internal view values are language-independent,
+  so switching keeps the current view and filters. Dataset/source
+  content is shown as published; the CLI, the shared CSV schema and
+  low-level data-source error messages remain in Spanish.
+
+- Versioned-release groundwork: `VERSION`, this changelog and
+  `RELEASING.md`, so HunterSuite can pin known-good combinations of the
+  suite once tags are published.
+- Shared-code divergence check: `shared_code_manifest.json` pins the
+  SHA-256 of `hunter_common.py` and `hunter_bridge.py` (copied across the
+  suite) and `tests/test_shared_code_manifest.py` enforces it in the
+  existing CI, with any pre-existing divergence recorded explicitly.
+
+- ATT&CK Navigator layer export and Sigma coverage-gap view.
+- Reverse "techniques → groups" view for technique IDs coming from ReverseHunter or entered manually (context only, no automatic attribution).
+- Diff of ATT&CK snapshots by entity type.
+- Shared code unified across the suite: every repository now carries
+  the same `hunter_common.py` (suite sidebar includes ReverseHunter)
+  and the same `hunter_bridge.py` (including the prior-mentions
+  helpers), with `shared_code_manifest.json` back to `canonical`
+  for both files. No behaviour change beyond the sidebar entry and
+  the newly available bridge helpers.
+
+### Changed
+
+- Dependencies updated through Dependabot's `python-minor-and-patch`
+  group (25 minor/patch updates), notably Streamlit 1.50.0 → 1.68.0.
+  `numpy` is pinned by `python_version` in `requirements.txt`
+  (2.5.5 on Python >= 3.12, 2.4.6 on Python < 3.12) so the Python 3.11
+  CI job keeps a compatible build; no application behaviour change is
+  intended beyond the updated libraries.
+
+## [0.1.0] - baseline (not yet tagged)
+
+- Baseline recorded for the existing local-first application, before the
+  first published release. Where the package already defined
+  `__version__`, `VERSION` matches it.
