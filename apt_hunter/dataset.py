@@ -11,7 +11,7 @@ time is reported instead and labelled as such.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .core import attack_snapshot_diff, bundle_fingerprint
@@ -77,7 +77,7 @@ def record_download_metadata(data_file: Path, domain: str, source_url: str,
     meta = {
         "domain": domain,
         "source_url": source_url,
-        "downloaded_at": downloaded_at or datetime.now(timezone.utc)
+        "downloaded_at": downloaded_at or datetime.now(UTC)
         .isoformat(timespec="seconds").replace("+00:00", "Z"),
         "spec_version": spec_version(data),
         "bundle_version": data.get("version"),
@@ -108,8 +108,8 @@ def _parse_iso(value) -> datetime | None:
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def dataset_status(domain: str, data_file: Path, data: dict | None,
@@ -123,7 +123,7 @@ def dataset_status(domain: str, data_file: Path, data: dict | None,
     ``date_source`` says ``"file_mtime"`` so the UI never presents a file
     timestamp as a known download date.
     """
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     status = {
         "domain": domain, "path": str(data_file),
         "present": data is not None and data_file.is_file(),
@@ -142,7 +142,7 @@ def dataset_status(domain: str, data_file: Path, data: dict | None,
     if data_file.is_file():
         stat = data_file.stat()
         status["size_bytes"] = stat.st_size
-        mtime = datetime.fromtimestamp(stat.st_mtime, timezone.utc)
+        mtime = datetime.fromtimestamp(stat.st_mtime, UTC)
     else:
         mtime = None
     status["spec_version"] = spec_version(data)
