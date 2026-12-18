@@ -8,7 +8,7 @@ antlr4-python3-runtime==4.13.2
 attackcti==0.6.4
 attrs==25.4.0
 blinker==1.9.0
-cachetools==6.2.0
+cachetools==8.0.5
 certifi==2026.11.20
 charset-normalizer==3.5.3
 click==8.5.1
@@ -38,7 +38,7 @@ pytz==2025.2
 referencing==0.37.0
 requests==2.34.2
 rpds-py==0.27.1
-simplejson==3.20.2
+simplejson==4.3.0
 six==1.17.0
 smmap==5.0.3
 stix2==3.0.2
@@ -50,6 +50,6 @@ toml==0.10.2
 tornado==6.6.2
 typing-inspection==0.4.5
 typing_extensions==4.16.0
-tzdata==2025.2
+tzdata==2026.6
 urllib3==2.8.0
 watchdog==6.0.0

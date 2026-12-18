@@ -24,6 +24,17 @@ been published yet.
   against the public Navigator format; it does not contact Navigator.
 - Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux plus `run.ps1` and `requirements-lock.txt` added.
 
+- Dataset status screen (**💾 Dataset**): local MITRE copy version, date
+  (download sidecar `data/<domain>.meta.json`, or the file date labelled
+  as such for older copies), age/staleness warning, size, fingerprint,
+  active counts per type and previous-snapshot diff totals. Update check
+  shows a change-summary preview before applying; applying retains the
+  previous snapshot as before. No network request happens until the user
+  explicitly checks for an update.
+
+- `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
+  tab, synthetic reproducers only) and issue/PR templates.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

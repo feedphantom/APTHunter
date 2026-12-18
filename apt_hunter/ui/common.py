@@ -15,11 +15,14 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from apt_hunter.core import (
+    ATTACK_URLS,
+    attack_datasets,
     build_attack_index,
     download_attack_bundle,
     load_attack_bundle,
     validate_attack_bundle,
 )
+from apt_hunter.dataset import record_download_metadata
 from apt_hunter.sources import (
     load_cisa_kev,
     load_eurepoc_events,
@@ -165,6 +168,13 @@ def _save_bundle(data: dict, data_file: Path) -> None:
         handle.flush()
         os.fsync(handle.fileno())
     temporary_path.replace(data_file)
+    domain = next((name for name, path in attack_datasets().items()
+                   if path.name == data_file.name), "")
+    try:
+        record_download_metadata(data_file, domain,
+                                 ATTACK_URLS.get(domain, ""), data)
+    except OSError:
+        pass  # The bundle is saved; a missing sidecar only loses the date.
 
 
 def _count_values(groups: list[dict], field: str) -> Counter:
