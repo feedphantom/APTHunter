@@ -55,7 +55,7 @@ def filter_groups(groups, countries=None, sectors=None, techniques=None, group_i
     for group in groups:
         if not isinstance(group, dict):
             continue
-        values = lambda key: {item.casefold() for item in _as_values(group.get(key))}
+        values = lambda key, group=group: {item.casefold() for item in _as_values(group.get(key))}
         if country_terms and not country_terms.intersection(values("countries")):
             continue
         if sector_terms and not sector_terms.intersection(values("sectors")):

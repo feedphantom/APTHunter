@@ -2,10 +2,13 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
-from apt_hunter.public_sources import (
-    load_public_source, parse_cert_eu_intelligence, parse_misp_ransomware, _read,
-)
 from apt_hunter.bundles import groups_bundle, public_source_bundle
+from apt_hunter.public_sources import (
+    _read,
+    load_public_source,
+    parse_cert_eu_intelligence,
+    parse_misp_ransomware,
+)
 
 
 class PublicIntelligenceTests(unittest.TestCase):

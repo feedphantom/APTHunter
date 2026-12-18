@@ -3,9 +3,14 @@ import unittest
 from unittest.mock import Mock, patch
 
 from apt_hunter.sources import (
-    lookup_cve_record, lookup_epss, match_eurepoc_events_to_groups,
-    misp_country_attributions, nvd_summary, parse_custom_file,
-    parse_eurepoc_events, search_malpedia,
+    lookup_cve_record,
+    lookup_epss,
+    match_eurepoc_events_to_groups,
+    misp_country_attributions,
+    nvd_summary,
+    parse_custom_file,
+    parse_eurepoc_events,
+    search_malpedia,
 )
 
 

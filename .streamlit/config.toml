@@ -3,9 +3,12 @@ address = "127.0.0.1"
 port = 8501
 maxUploadSize = 5
 
+[browser]
+gatherUsageStats = false
+
 [theme]
 base = "dark"
-primaryColor = "#d92b47"
+primaryColor = "#ff4b62"
 backgroundColor = "#0e1117"
 secondaryBackgroundColor = "#25262f"
 textColor = "#f5f7fb"
