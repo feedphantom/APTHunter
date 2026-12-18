@@ -8,6 +8,16 @@ been published yet.
 
 ## [Unreleased]
 
+### Added
+
+- Dataset status screen (**💾 Dataset**): local MITRE copy version, date
+  (download sidecar `data/<domain>.meta.json`, or the file date labelled
+  as such for older copies), age/staleness warning, size, fingerprint,
+  active counts per type and previous-snapshot diff totals. Update check
+  shows a change-summary preview before applying; applying retains the
+  previous snapshot as before. No network request happens until the user
+  explicitly checks for an update.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
