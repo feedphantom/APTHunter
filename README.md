@@ -212,8 +212,6 @@ The GitHub Actions workflow runs the test suite and compiles the Python files on
 
 Bug reports and pull requests are welcome. Keep the web app and CLI on the shared data model and CSV schema. Add or update a regression test when changing data normalization, relationships, filters, or exports. Run the test command above before opening a pull request.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full ground rules (local-first, no automatic attribution, synthetic data only, ES/EN strings) and PR checklist. Security reports follow [SECURITY.md](SECURITY.md): private first, synthetic reproducers only.
-
 ## Quality checks / Comprobaciones de calidad
 
 Lint (ruff) and a coverage threshold (55%, a ratchet set

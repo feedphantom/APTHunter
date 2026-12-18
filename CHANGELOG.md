@@ -32,9 +32,6 @@ been published yet.
   previous snapshot as before. No network request happens until the user
   explicitly checks for an update.
 
-- `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
-  tab, synthetic reproducers only) and issue/PR templates.
-
 ## [0.2.0] - 2026-12-17
 
 ### Added
