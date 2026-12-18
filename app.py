@@ -38,6 +38,8 @@ from apt_hunter.navigator import (
 )
 from apt_hunter.filters import filter_groups, find_group_by_alias
 from hunter_common import t
+from ui_states import (empty_state, error_state, loading,
+                       render_ui_preferences, table_row_height)
 from apt_hunter.sources import (
     load_cisa_kev,
     load_eurepoc_events,
@@ -98,6 +100,7 @@ st.set_page_config(
 st.sidebar.selectbox("🌐 Idioma / Language", ["es", "en"], key="ui_language",
                      format_func=lambda value: "Español" if value == "es" else "English")
 ui_language = st.session_state.get("ui_language", "es")
+render_ui_preferences()
 st.sidebar.title("🕵️ APTHunter")
 st.sidebar.caption(t("Explorador de inteligencia de amenazas · MITRE ATT&CK",
                      "Threat intelligence explorer · MITRE ATT&CK"))
@@ -330,11 +333,11 @@ else:
 
 if attack_data is None:
     st.title("🕵️ APTHunter")
-    st.error(local_data_error or t(f"No se encontró el archivo local de ATT&CK {selected_domain}.", f"No local ATT&CK {selected_domain} file was found."))
+    error_state(local_data_error or t(f"No se encontró el archivo local de ATT&CK {selected_domain}.", f"No local ATT&CK {selected_domain} file was found."))
     st.write(t(f"Descarga una copia válida de ATT&CK {selected_domain} para iniciar este dominio.", f"Download a valid copy of ATT&CK {selected_domain} to start using this domain."))
     if st.button(t("Descargar datos oficiales de MITRE", "Download official MITRE data")):
         try:
-            with st.spinner(t(f"Descargando y validando ATT&CK {selected_domain}…", f"Downloading and validating ATT&CK {selected_domain}…")):
+            with loading(f"MITRE ATT&CK {selected_domain}"):
                 remote_data = fetch_remote_attack_data(selected_domain)
                 _save_bundle(remote_data, DATA_FILE)
             st.cache_data.clear()
@@ -603,7 +606,7 @@ if active_view == "🔎 Grupos":
                 with st.expander(t("Descripción", "Description")):
                     st.text(group.get("description") or t("Sin descripción disponible.", "No description available."))
     else:
-        st.info(t("No hay grupos que coincidan con esos filtros.", "No groups match those filters."))
+        empty_state(filtered=True)
 
 
 if active_view == "📅 Actividad APT":
@@ -794,7 +797,7 @@ if active_view == "⚖️ Comparar":
                 ", ".join(_values(group.get(key))) if key != "id" else group.get("id", "")
                 for _, key in compare_fields
             ]
-        st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
+        st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch", row_height=table_row_height(), alt=t("Tabla comparativa de grupos", "Group comparison table"))
         tech_sets = {
             f"{group.get('name', group['id'])} ({group['id']})": set(_values(group.get("techniques")))
             for group in comparison_groups

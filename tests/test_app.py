@@ -87,8 +87,8 @@ class AppInterfaceTests(unittest.TestCase):
             if item.label == "Dataset ATT&CK")
         domain_select.select("Mobile").run()
         self.assertEqual(len(app.exception), 0)
-        if app.error:
-            self.assertTrue(any("ATT&CK Mobile" in item.value for item in app.error))
+        if any("ATT&CK Mobile" in item.value for item in app.markdown):
+            pass  # download offer shown as an actionable error state
         else:
             self.assertTrue(any("Dominio seleccionado:" in item.value and "Mobile" in item.value for item in app.caption))
 
