@@ -110,6 +110,22 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertEqual(len(app.exception), 0)
         self.assertIn("Países con atribuciones", [item.label for item in app.metric])
 
+    def test_dataset_view_shows_status_without_network(self):
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
+        app.session_state["active_section"] = "💾 Dataset"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("💾 Dataset", app.sidebar.radio[0].options)
+        self.assertTrue(any(
+            "Estado del dataset MITRE ATT&CK" in item.value
+            for item in app.subheader))
+        self.assertTrue(any(
+            "sin registro de descarga" in item.value
+            for item in app.caption))
+        self.assertIn(
+            "Comprobar y descargar actualización (con vista previa)",
+            [button.label for button in app.button])
+
     def test_changes_view_without_previous_snapshot_explains_first_update(self):
         app = AppTest.from_file(APP_PATH, default_timeout=45)
         app.session_state["active_section"] = "🗂️ Cambios"

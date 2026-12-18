@@ -70,7 +70,7 @@ st.sidebar.markdown(t("#### Navegación", "#### Navigation"))
 _VIEWS = [
         "🔎 Grupos", "🧬 Técnicas → grupos", "🗺️ Mapa mundial", "📅 Actividad APT", "⚖️ Comparar", "🧭 Navigator y cobertura", "🕸️ Relaciones",
         "🛡️ ATT&CK", "🦠 Malware", "🧰 Herramientas", "🎯 Campañas",
-        "🗂️ Cambios", "🛡️ Vulnerabilidades", "🧬 Malpedia", "📥 Datos propios",
+        "🗂️ Cambios", "💾 Dataset", "🛡️ Vulnerabilidades", "🧬 Malpedia", "📥 Datos propios",
         "📊 Estadísticas", "📡 Fuentes",
     ]
 # Internal view values stay stable across languages (session state and
@@ -88,6 +88,7 @@ _VIEW_LABELS_EN = {
     "🧰 Herramientas": "🧰 Tools",
     "🎯 Campañas": "🎯 Campaigns",
     "🗂️ Cambios": "🗂️ Changes",
+    "💾 Dataset": "💾 Dataset",
     "🛡️ Vulnerabilidades": "🛡️ Vulnerabilities",
     "🧬 Malpedia": "🧬 Malpedia",
     "📥 Datos propios": "📥 Your data",
@@ -273,6 +274,7 @@ _VIEWS_RENDER = {
     "🧬 Malpedia": intel.render_malpedia,
     "📥 Datos propios": intel.render_own_data,
     "🗂️ Cambios": intel.render_changes,
+    "💾 Dataset": intel.render_dataset,
     "📡 Fuentes": intel.render_sources,
     "📊 Estadísticas": intel.render_statistics,
     "🗺️ Mapa mundial": intel.render_world_map,
