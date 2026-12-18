@@ -70,7 +70,7 @@ def _suite_url(variable: str, default: str) -> str:
             and parsed.password is None
             and not any(character.isspace() or character == "\\" for character in candidate)
         ):
-            parsed.port  # Reject malformed or out-of-range ports.
+            _ = parsed.port  # Reject malformed or out-of-range ports.
             return candidate
     except ValueError:
         pass
@@ -99,7 +99,8 @@ st.set_page_config(
 st.sidebar.selectbox("🌐 Idioma / Language", ["es", "en"], key="ui_language",
                      format_func=lambda value: "Español" if value == "es" else "English")
 ui_language = st.session_state.get("ui_language", "es")
-st.sidebar.image(str(_icon), width=56) if _icon else None
+if _icon:
+    st.sidebar.image(str(_icon), width=56)
 st.sidebar.title("APTHunter")
 st.sidebar.caption(t("Explorador de inteligencia de amenazas · MITRE ATT&CK",
                      "Threat intelligence explorer · MITRE ATT&CK"))
