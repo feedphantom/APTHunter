@@ -21,6 +21,7 @@ from apt_hunter.ui.common import (
 )
 from apt_hunter.ui.context import ViewContext
 from hunter_common import brand_css, brand_icon_path, render_brand_footer, render_brand_header, t
+from ui_states import error_state, loading, render_ui_preferences
 
 ROOT = Path(__file__).resolve().parent
 ATTACK_DATASETS = attack_datasets()
@@ -48,6 +49,7 @@ st.set_page_config(
 st.sidebar.selectbox("🌐 Idioma / Language", ["es", "en"], key="ui_language",
                      format_func=lambda value: "Español" if value == "es" else "English")
 ui_language = st.session_state.get("ui_language", "es")
+render_ui_preferences()
 if _icon:
     st.sidebar.image(str(_icon), width=56)
 st.sidebar.title("APTHunter")
@@ -149,11 +151,11 @@ else:
 
 if attack_data is None:
     render_brand_header("APTHunter", "")
-    st.error(local_data_error or t(f"No se encontró el archivo local de ATT&CK {selected_domain}.", f"No local ATT&CK {selected_domain} file was found."))
+    error_state(local_data_error or t(f"No se encontró el archivo local de ATT&CK {selected_domain}.", f"No local ATT&CK {selected_domain} file was found."))
     st.write(t(f"Descarga una copia válida de ATT&CK {selected_domain} para iniciar este dominio.", f"Download a valid copy of ATT&CK {selected_domain} to start using this domain."))
     if st.button(t("Descargar datos oficiales de MITRE", "Download official MITRE data")):
         try:
-            with st.spinner(t(f"Descargando y validando ATT&CK {selected_domain}…", f"Downloading and validating ATT&CK {selected_domain}…")):
+            with loading(f"MITRE ATT&CK {selected_domain}"):
                 remote_data = fetch_remote_attack_data(selected_domain)
                 _save_bundle(remote_data, DATA_FILE)
             st.cache_data.clear()
