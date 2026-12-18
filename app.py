@@ -163,11 +163,6 @@ st.markdown(brand_css("APTHunter"), unsafe_allow_html=True)
 st.markdown(
     """
     <style>
-      .block-container {max-width: 1500px; padding-top: 2rem; padding-bottom: 3rem;}
-      [data-testid="stMetric"] {background: #f5f7fb; border: 1px solid #e6eaf2;
-        padding: 1rem 1.1rem; border-radius: 0.8rem;}
-      [data-testid="stMetricLabel"], [data-testid="stMetricValue"] {color: #172033 !important;}
-      [data-testid="stMetricLabel"] {font-size: .9rem; color: #475569 !important;}
       h1 {letter-spacing: -0.035em;}
       [data-testid="stSidebar"] [data-testid="stSelectbox"] {margin-bottom: .35rem;}
       [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {gap: .08rem;}
