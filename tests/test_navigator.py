@@ -1,6 +1,5 @@
 import copy
 import json
-import re
 import unittest
 from datetime import date
 
@@ -12,9 +11,9 @@ from apt_hunter.navigator import (
     comparison_layer,
     coverage_layer,
     coverage_report,
+    dataset_attack_version,
     group_layer,
     group_technique_ids,
-    dataset_attack_version,
     navigator_domain,
     parse_sigma_rules,
     technique_catalog,

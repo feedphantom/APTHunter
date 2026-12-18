@@ -1,7 +1,7 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from apt_hunter.dataset import (
@@ -61,7 +61,7 @@ class DatasetStatusTest(unittest.TestCase):
         self.assertIsNone(status["diff_totals"])
 
     def test_download_record_drives_date_and_staleness(self):
-        downloaded = datetime.now(timezone.utc) - timedelta(days=120)
+        downloaded = datetime.now(UTC) - timedelta(days=120)
         record_download_metadata(
             self.data_file, "Enterprise", "https://example.test/bundle.json",
             self.data,

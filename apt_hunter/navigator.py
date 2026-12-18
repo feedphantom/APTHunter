@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from apt_hunter.core import attack_external_id
 from apt_hunter.reverse import parse_technique_ids
@@ -72,7 +72,7 @@ def _language(language: str) -> str:
 def _export_date(exported_at) -> str:
     """ISO export date (UTC today by default); never a guessed dataset date."""
     if exported_at is None:
-        return datetime.now(timezone.utc).date().isoformat()
+        return datetime.now(UTC).date().isoformat()
     if isinstance(exported_at, datetime):
         return exported_at.date().isoformat()
     if isinstance(exported_at, date):
