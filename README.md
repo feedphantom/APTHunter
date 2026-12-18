@@ -25,6 +25,8 @@ On macOS/Linux, start it with `bash run.sh` (equivalent of `run.ps1` on Windows;
 
 ![APTHunter dashboard showing the sidebar navigation, group filters, MITRE reference, and InfoHunter news link](assets/apthunter-overview.png)
 
+![APTHunter second view](assets/apthunter-second-view.png)
+
 The sidebar organizes the explorer into sections such as Groups, World Map, APT Activity, Compare, Relationships, and ATT&CK. Group cards link to MITRE and can open InfoHunter with the group's name and aliases ready for a news search.
 
 ## Features
