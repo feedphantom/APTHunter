@@ -2,9 +2,11 @@ import argparse
 import csv
 import json
 import os
+
 from apt_hunter.core import ATTACK_DATASETS, load_apt_groups
-from apt_hunter.filters import filter_by_country, find_group_by_alias, filter_by_sector
-from apt_hunter.output import CSV_FIELDS, csv_rows, display_groups as print_groups
+from apt_hunter.filters import filter_by_country, filter_by_sector, find_group_by_alias
+from apt_hunter.output import CSV_FIELDS, csv_rows
+from apt_hunter.output import display_groups as print_groups
 
 
 def load_choices():

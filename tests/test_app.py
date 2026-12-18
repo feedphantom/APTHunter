@@ -1,7 +1,7 @@
 import json
-import unittest
 import os
 import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -78,6 +78,12 @@ class AppInterfaceTests(unittest.TestCase):
                       app.sidebar.radio[0].options)
         self.assertTrue(any(
             "1 técnica(s) objetivo: T1059.001" in item.value
+            for item in app.caption))
+        self.assertIn(
+            "Descargar capa ATT&CK Navigator (JSON)",
+            [item.label for item in app.download_button])
+        self.assertTrue(any(
+            "origen y la fecha de exportación" in item.value
             for item in app.caption))
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
@@ -311,6 +317,12 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Group comparison", source_radio.options)
         self.assertTrue(any(
             "target technique(s): T1059.001" in item.value
+            for item in app.caption))
+        self.assertIn(
+            "Download ATT&CK Navigator layer (JSON)",
+            [item.label for item in app.download_button])
+        self.assertTrue(any(
+            "origin and export date" in item.value
             for item in app.caption))
 
     def test_english_changes_view_and_public_sources(self):
