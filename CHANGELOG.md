@@ -10,6 +10,28 @@ been published yet.
 
 ### Added
 
+- ATT&CK Navigator layers now record their provenance: the origin
+  (group, comparison, selected techniques or Sigma coverage) and the
+  export date are written to the layer description, the layer
+  metadata, and every technique's comment and metadata, in the
+  selected interface language (Spanish/English). Layer names,
+  comments, descriptions and legends follow the language selector in
+  every view that offers a layer download. When the local bundle
+  carries an `x-mitre-collection` object, its ATT&CK release version
+  populates `versions.attack`; otherwise the field is omitted instead
+  of guessing a release from the STIX spec version. A local
+  structural validator (`validate_navigator_layer`) checks layers
+  against the public Navigator format; it does not contact Navigator.
+- Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux plus `run.ps1` and `requirements-lock.txt` added.
+
+- Dataset status screen (**💾 Dataset**): local MITRE copy version, date
+  (download sidecar `data/<domain>.meta.json`, or the file date labelled
+  as such for older copies), age/staleness warning, size, fingerprint,
+  active counts per type and previous-snapshot diff totals. Update check
+  shows a change-summary preview before applying; applying retains the
+  previous snapshot as before. No network request happens until the user
+  explicitly checks for an update.
+
 - `CONTRIBUTING.md`, `SECURITY.md` (private reporting via GitHub's Security
   tab, synthetic reproducers only) and issue/PR templates.
 

@@ -1,7 +1,7 @@
 import json
-import unittest
 import os
 import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -79,6 +79,12 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertTrue(any(
             "1 técnica(s) objetivo: T1059.001" in item.value
             for item in app.caption))
+        self.assertIn(
+            "Descargar capa ATT&CK Navigator (JSON)",
+            [item.label for item in app.download_button])
+        self.assertTrue(any(
+            "origen y la fecha de exportación" in item.value
+            for item in app.caption))
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
         app = AppTest.from_file(APP_PATH, default_timeout=45).run()
@@ -87,8 +93,8 @@ class AppInterfaceTests(unittest.TestCase):
             if item.label == "Dataset ATT&CK")
         domain_select.select("Mobile").run()
         self.assertEqual(len(app.exception), 0)
-        if app.error:
-            self.assertTrue(any("ATT&CK Mobile" in item.value for item in app.error))
+        if any("ATT&CK Mobile" in item.value for item in app.markdown):
+            pass  # download offer shown as an actionable error state
         else:
             self.assertTrue(any("Dominio seleccionado:" in item.value and "Mobile" in item.value for item in app.caption))
 
@@ -103,6 +109,22 @@ class AppInterfaceTests(unittest.TestCase):
         app.run()
         self.assertEqual(len(app.exception), 0)
         self.assertIn("Países con atribuciones", [item.label for item in app.metric])
+
+    def test_dataset_view_shows_status_without_network(self):
+        app = AppTest.from_file(APP_PATH, default_timeout=45)
+        app.session_state["active_section"] = "💾 Dataset"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertIn("💾 Dataset", app.sidebar.radio[0].options)
+        self.assertTrue(any(
+            "Estado del dataset MITRE ATT&CK" in item.value
+            for item in app.subheader))
+        self.assertTrue(any(
+            "sin registro de descarga" in item.value
+            for item in app.caption))
+        self.assertIn(
+            "Comprobar y descargar actualización (con vista previa)",
+            [button.label for button in app.button])
 
     def test_changes_view_without_previous_snapshot_explains_first_update(self):
         app = AppTest.from_file(APP_PATH, default_timeout=45)
@@ -295,6 +317,12 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Group comparison", source_radio.options)
         self.assertTrue(any(
             "target technique(s): T1059.001" in item.value
+            for item in app.caption))
+        self.assertIn(
+            "Download ATT&CK Navigator layer (JSON)",
+            [item.label for item in app.download_button])
+        self.assertTrue(any(
+            "origin and export date" in item.value
             for item in app.caption))
 
     def test_english_changes_view_and_public_sources(self):

@@ -1,5 +1,7 @@
 # APTHunter
 
+<img src="assets/apthunter-icon.svg" width="72" alt="APTHunter icon">
+
 [![Tests](https://github.com/feedphantom/APTHunter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/feedphantom/APTHunter/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 APTHunter is a Python CLI and Streamlit app for exploring threat groups and related information in the public MITRE ATT&CK Enterprise dataset. It supports group search, country and sector filters, technique and software exploration, statistics, and CSV export.
@@ -8,14 +10,16 @@ APTHunter is a Python CLI and Streamlit app for exploring threat groups and rela
 
 APTHunter is one of seven local-first CTI tools that exchange findings as `hunter.bundle/v1` bundles. The rest of the suite:
 
-- [WatchHunter](https://github.com/feedphantom/WatchHunter) — public-source monitoring and alerts
+- [HunterSuite](https://github.com/feedphantom/HunterSuite) — launcher, shared search and backups for the suite
 - [InfoHunter](https://github.com/feedphantom/InfoHunter) — on-demand OSINT for domains, emails and usernames
+- [WatchHunter](https://github.com/feedphantom/WatchHunter) — public-source monitoring and alerts
 - [DetectionHunter](https://github.com/feedphantom/DetectionHunter) — Windows/Sysmon log review and indicator matching
 - [CaseHunter](https://github.com/feedphantom/CaseHunter) — local investigation cases and evidence
-- [HunterSuite](https://github.com/feedphantom/HunterSuite) — launcher, shared search and backups for the suite
-- [ReverseHunter](https://github.com/feedphantom/ReverseHunter) — static triage and sandbox-report ingest; its capability leads deep-link into APTHunter's reverse technique view
+- [ReverseHunter](https://github.com/feedphantom/ReverseHunter) — static triage of PE/ELF/Mach-O files and sandbox-report ingest; samples are never executed
 
-See the [end-to-end demo](https://github.com/feedphantom/HunterSuite/tree/main/examples/demo) for a synthetic case that walks through all six tools.
+See the [end-to-end demo](https://github.com/feedphantom/HunterSuite/tree/main/examples/demo) for a synthetic case that walks through all seven tools. Releases: [APTHunter releases](https://github.com/feedphantom/APTHunter/releases) · [HunterSuite releases](https://github.com/feedphantom/HunterSuite/releases).
+
+On macOS/Linux, start it with `bash run.sh` (equivalent of `run.ps1` on Windows; `bash run.sh --install-only` only prepares `.venv`). It serves on `http://127.0.0.1:8501`. For a reproducible install of the pinned stack, `requirements-lock.txt` freezes the full dependency set (see the header of that file for the Python versions it covers); `requirements.txt` remains the direct-dependency list.
 
 ## Dashboard preview
 
@@ -29,7 +33,7 @@ The sidebar organizes the explorer into sections such as Groups, World Map, APT 
 - Search groups by name or alias and filter by country or sector.
 - Combine multiple countries, sectors, and techniques, or narrow by ATT&CK group ID. The filters are reflected in the page URL so a search can be bookmarked or shared.
 - Compare up to five groups, including their common and unique techniques.
-- Export ATT&CK Navigator layers (layer format 4.5) from a group, a group comparison, or ReverseHunter technique leads, and check Sigma detection coverage against them, with gaps marked.
+- Export ATT&CK Navigator layers (layer format 4.5) from a group, a group comparison, or ReverseHunter technique leads — each layer records its origin and export date — and check Sigma detection coverage against them, with gaps marked.
 - Follow relationships from a group to techniques, malware, tools, and campaigns, then see other groups connected to an entity.
 - Explore ATT&CK tactics, techniques, mitigations, malware, tools, and campaigns.
 - Review group descriptions, aliases, relationships, and MITRE references.
@@ -90,9 +94,9 @@ The web interface is available in Spanish (default) and English via the sidebar 
 
 URL overrides accept HTTP or HTTPS addresses without embedded credentials. Invalid overrides fall back to the default local URL.
 
-Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** / **Check for updates** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** / **Changes** tab diffs the two local snapshots by STIX ID, entirely offline. It shows added/removed/modified totals and counts per type for groups, techniques, malware, tools, and campaigns, plus a filterable detail table with each object's name, ATT&CK ID (when the object carries one), previous name for renames, and the top-level fields that changed; changes to other STIX objects (relationships, mitigations, tactics, ...) are summarized in a single line. A change that only bumps the STIX `modified` timestamp is not counted as a modification. Until the dataset has been updated once there is no previous snapshot, and the tab says so instead of reporting the whole dataset as added.
+Choose Enterprise, Mobile, or ICS in the sidebar. The app reads each domain from its own file under `data/`; each domain is downloaded and validated on first use. The sidebar shows the dataset spec version and a short content fingerprint. Select **Comprobar actualizaciones** / **Check for updates** to fetch and validate the selected MITRE bundle. APTHunter offers an update whenever the actual bundle content differs, including when its spec version has not changed. The **Dataset** view shows the local copy at a glance — domain, spec version, download date (recorded in a `data/<domain>.meta.json` sidecar when the bundle is saved; older copies without a sidecar show the local file date, labelled as such), age with a staleness warning after 90 days, size, fingerprint, active counts per type (groups, techniques, malware, tools, campaigns, tactics, mitigations, relationships) plus revoked/deprecated totals, and the retained previous snapshot with its diff totals. Checking for an update from that view downloads and validates the MITRE bundle, shows the change summary (added/removed/changed per type and spec version change) as a preview, and only then offers **Apply update**. Before replacing the local file, it retains the previous domain snapshot; the **Cambios** / **Changes** tab diffs the two local snapshots by STIX ID, entirely offline. It shows added/removed/modified totals and counts per type for groups, techniques, malware, tools, and campaigns, plus a filterable detail table with each object's name, ATT&CK ID (when the object carries one), previous name for renames, and the top-level fields that changed; changes to other STIX objects (relationships, mitigations, tactics, ...) are summarized in a single line. A change that only bumps the STIX `modified` timestamp is not counted as a modification. Until the dataset has been updated once there is no previous snapshot, and the tab says so instead of reporting the whole dataset as added.
 
-The **Navigator y cobertura** / **Navigator & coverage** view exports an [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) layer (JSON, layer format 4.5) from three sources: one group's documented techniques, a comparison of two to five groups (each technique scored by how many of the compared groups use it), or a technique list typed in or imported from a ReverseHunter `hunter.bundle/v1` export. The same downloads are offered from the **Comparar** / **Compare** and **Técnicas → grupos** / **Techniques → groups** views. Techniques that are not in the local dataset are still exported, without a tactic, so a lead is never silently dropped. A layer shows documented technique use; it is investigative context, not attribution of any operation.
+The **Navigator y cobertura** / **Navigator & coverage** view exports an [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) layer (JSON, layer format 4.5) from three sources: one group's documented techniques, a comparison of two to five groups (each technique scored by how many of the compared groups use it), or a technique list typed in or imported from a ReverseHunter `hunter.bundle/v1` export. The same downloads are offered from the **Comparar** / **Compare** and **Técnicas → grupos** / **Techniques → groups** views. Techniques that are not in the local dataset are still exported, without a tactic, so a lead is never silently dropped. Only techniques the selected view already shows are exported, and every layer records where they came from and when it was exported: the origin and export date appear in the layer description, the layer metadata, and each technique's comment and metadata, in the interface language selected in the sidebar (Spanish by default). When the local bundle carries an `x-mitre-collection` object, its ATT&CK release version is written to `versions.attack`; bundles without one (such as the legacy mitre/cti download) leave that field out rather than guessing a release from the STIX spec version, so Navigator opens those layers on its default matrix. A layer shows documented technique use; it is investigative context, not attribution of any operation.
 
 The same view checks detection coverage: upload Sigma rules (`.yml`/`.yaml`, multi-document files included, or a JSON export with `tags`) such as DetectionHunter's experimental Sigma rules, and APTHunter compares their `attack.t####[.###]` tags against the target techniques entirely locally — rules are never executed or sent anywhere. A technique is **covered** when a rule carries its exact tag or its parent technique's tag, **partial** when only sub-technique tags exist for a parent target, and a **gap** when no supplied rule is tagged with it; tactic-only tags (`attack.execution`, …) never count as technique coverage. The view shows covered/partial/gap counts, a per-tactic breakdown, the matching rule titles as evidence, and downloads for a colour-coded Navigator coverage layer and a JSON report. Limits, honestly: parsing is tag-based and dependency-free, so Sigma YAML is not validated and detection logic is not evaluated — a tag is the rule author's claim and does not prove the rule would fire on real telemetry, and coverage says nothing about log sources, rule quality, or techniques nobody tagged.
 
@@ -150,6 +154,16 @@ The data sources are [MITRE ATT&CK](https://attack.mitre.org/resources/attack-da
 
 ## Project structure
 
+`app.py` is a thin shell (sidebar, dataset loading, dispatch, ~290
+lines); the views live in `apt_hunter/ui/` (`groups.py`, `analysis.py`,
+`catalog.py`, `intel.py`, plus `common.py` cached loaders/helpers and
+`context.py` `ViewContext`). Dependencies are direct-only in
+`requirements.txt`/`pyproject.toml`: `attackcti`, `taxii2-client` and
+`stix2` were dropped because nothing imports them — the MITRE dataset
+is downloaded as JSON with `requests` and parsed with the standard
+library.
+
+
 ```text
 app.py                  Streamlit web application
 apt_hunter.py           Command-line interface
@@ -199,6 +213,26 @@ The GitHub Actions workflow runs the test suite and compiles the Python files on
 Bug reports and pull requests are welcome. Keep the web app and CLI on the shared data model and CSV schema. Add or update a regression test when changing data normalization, relationships, filters, or exports. Run the test command above before opening a pull request.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full ground rules (local-first, no automatic attribution, synthetic data only, ES/EN strings) and PR checklist. Security reports follow [SECURITY.md](SECURITY.md): private first, synthetic reproducers only.
+
+## Quality checks / Comprobaciones de calidad
+
+Lint (ruff) and a coverage threshold (55%, a ratchet set
+below the measured baseline) are configured in `pyproject.toml`; the
+bundle contract tests (`tests/test_bundle_contract.py`, synthetic and
+offline) check that this tool's `hunter.bundle/v1` output is accepted by
+CaseHunter/HunterSuite. Dev tools: `python -m pip install -r
+requirements-dev.txt`, then `python -m ruff check .` and
+`python -m coverage run -m unittest discover -s tests &&
+python -m coverage report`. Details, limits (E501/`ruff format` not yet
+enforced) and the exact CI workflow still to apply through the GitHub
+web UI: [docs/quality.md](docs/quality.md).
+
+Lint (ruff) y umbral de cobertura (55%, trinquete por
+debajo de la línea base medida) están en `pyproject.toml`; los tests de
+contrato del bundle (`tests/test_bundle_contract.py`, sintéticos y sin
+red) comprueban que la salida `hunter.bundle/v1` de esta herramienta la
+aceptan CaseHunter/HunterSuite. Detalle y workflow exacto pendiente de
+aplicar por la web de GitHub: [docs/quality.md](docs/quality.md).
 
 ## Credits and license
 

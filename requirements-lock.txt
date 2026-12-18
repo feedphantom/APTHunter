@@ -1,0 +1,55 @@
+# APTHunter full pinned dependency set (direct + transitive), frozen
+# from requirements.txt, which already pins every package with ==.
+# Environment markers keep the Python-version variants installable
+# on Python 3.11-3.14. Regenerate when requirements.txt changes.
+altair==5.5.0
+annotated-types==0.8.0
+antlr4-python3-runtime==4.13.2
+attackcti==0.6.4
+attrs==25.4.0
+blinker==1.9.0
+cachetools==6.2.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+colorama==0.4.6
+gitdb==4.0.12
+GitPython==3.2.1
+idna==3.22
+Jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+MarkupSafe==3.0.4
+narwhals==2.31.0
+numpy==2.5.5; python_version >= "3.12"
+numpy==2.4.6; python_version < "3.12"
+packaging==25.0
+pandas==2.3.3
+plotly==7.2.0
+pillow==11.3.0
+protobuf==6.32.1
+pyarrow==21.0.0
+pycountry==26.2.16
+pydantic==2.14.4
+pydantic_core==2.50.5
+pydeck==0.9.4
+python-dateutil==2.9.0.post0
+pytz==2025.2
+referencing==0.37.0
+requests==2.34.2
+rpds-py==0.27.1
+simplejson==3.20.2
+six==1.17.0
+smmap==5.0.3
+stix2==3.0.2
+stix2-patterns==2.1.2
+streamlit==1.68.0
+taxii2-client==2.3.0
+tenacity==9.2.1
+toml==0.10.2
+tornado==6.6.2
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2025.2
+urllib3==2.8.0
+watchdog==6.0.0

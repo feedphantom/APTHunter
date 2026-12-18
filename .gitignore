@@ -208,9 +208,12 @@ __marimo__/
 data/*.json.tmp
 data/enterprise-attack.json
 data/enterprise-attack.previous.json
+data/enterprise-attack.meta.json
 data/mobile-attack.json
 data/mobile-attack.previous.json
+data/mobile-attack.meta.json
 data/ics-attack.json
 data/ics-attack.previous.json
+data/ics-attack.meta.json
 /spain-groups.csv
 /*-groups.csv

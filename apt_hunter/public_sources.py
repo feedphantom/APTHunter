@@ -7,7 +7,7 @@ import json
 import re
 import time
 import xml.etree.ElementTree as ET
-from datetime import timezone
+from datetime import UTC
 from email.utils import parsedate_to_datetime
 
 import requests
@@ -90,7 +90,7 @@ def parse_cert_eu_intelligence(raw: bytes) -> list[dict]:
         try:
             date = parsedate_to_datetime(entry.findtext("pubDate") or "")
             if date.tzinfo is not None:
-                published = date.astimezone(timezone.utc).isoformat()
+                published = date.astimezone(UTC).isoformat()
         except (ValueError, TypeError, OverflowError):
             pass
         summary = html.unescape(re.sub(r"<[^>]*>", " ", entry.findtext("description") or ""))
