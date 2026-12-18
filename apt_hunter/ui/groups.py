@@ -32,7 +32,6 @@ from apt_hunter.ui.common import (
     get_eurepoc_events,
 )
 from hunter_common import t
-from ui_states import empty_state
 
 
 def render_techniques_reverse(ctx):
@@ -293,7 +292,7 @@ def render_groups(ctx):
                 with st.expander(t("Descripción", "Description")):
                     st.text(group.get("description") or t("Sin descripción disponible.", "No description available."))
     else:
-        empty_state(filtered=True)
+        st.info(t("No hay grupos que coincidan con esos filtros.", "No groups match those filters."))
 
 
 def render_activity(ctx):

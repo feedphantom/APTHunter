@@ -27,7 +27,6 @@ from apt_hunter.ui.common import (
     _values,
 )
 from hunter_common import t
-from ui_states import table_row_height
 
 
 def render_compare(ctx):
@@ -68,7 +67,7 @@ def render_compare(ctx):
             table[column_name] = [
                 ", ".join(_values(group.get(key))) if key != "id" else group.get("id", "") for _, key in compare_fields
             ]
-        st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch", row_height=table_row_height(), alt=t("Tabla comparativa de grupos", "Group comparison table"))
+        st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
         tech_sets = {
             f"{group.get('name', group['id'])} ({group['id']})": set(_values(group.get("techniques")))
             for group in comparison_groups
