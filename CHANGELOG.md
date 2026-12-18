@@ -22,6 +22,7 @@ been published yet.
   of guessing a release from the STIX spec version. A local
   structural validator (`validate_navigator_layer`) checks layers
   against the public Navigator format; it does not contact Navigator.
+- Suite visual polish: common dark theme, header/footer with version and suite link, and a per-tool SVG icon/favicon (shared crosshair system). README corrected to seven tools with release links; `run.sh` added for macOS/Linux plus `run.ps1` and `requirements-lock.txt` added.
 
 ## [0.2.0] - 2026-12-17
 
