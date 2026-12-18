@@ -50,6 +50,6 @@ toml==0.10.2
 tornado==6.6.2
 typing-inspection==0.4.5
 typing_extensions==4.16.0
-tzdata==2025.2
+tzdata==2026.6
 urllib3==2.8.0
 watchdog==6.0.0
