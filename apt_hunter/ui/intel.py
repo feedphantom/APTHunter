@@ -21,7 +21,6 @@ from apt_hunter.core import (
     attack_snapshot_diff,
     compare_attack_bundles,
 )
-from apt_hunter.dataset import dataset_status, update_summary
 from apt_hunter.sources import (
     misp_country_attributions,
     nvd_summary,
@@ -29,8 +28,6 @@ from apt_hunter.sources import (
 )
 from apt_hunter.ui.common import (
     _count_values,
-    _save_bundle,
-    fetch_remote_attack_data,
     get_cisa_kev,
     get_cve_record,
     get_epss_score,
@@ -322,152 +319,6 @@ def render_own_data(ctx):
                 st.info(t("El archivo no contiene registros.", "The file contains no records."))
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
             st.error(t(f"No se pudo leer el archivo: {error}", f"Could not read the file: {error}"))
-
-
-def render_dataset(ctx):
-    selected_domain = ctx.selected_domain
-    DATA_FILE = ctx.data_file
-    PREVIOUS_DATA_FILE = ctx.previous_data_file
-    attack_data = ctx.attack_data
-    previous_attack_data = ctx.previous_attack_data
-    st.subheader(t("Estado del dataset MITRE ATT&CK",
-                   "MITRE ATT&CK dataset status"))
-    st.caption(t(
-        "Copia local del dominio seleccionado: versión, fecha, tamaño y "
-        "conteos. Esta pantalla no hace peticiones de red; comprobar y "
-        "descargar una actualización es siempre una acción explícita, y "
-        "antes de aplicarla se muestra el resumen de cambios.",
-        "Local copy of the selected domain: version, date, size and "
-        "counts. This screen makes no network requests; checking for and "
-        "downloading an update is always an explicit action, and the "
-        "change summary is shown before applying it."))
-    status = dataset_status(selected_domain, DATA_FILE, attack_data,
-                            previous_attack_data, PREVIOUS_DATA_FILE)
-    cols = st.columns(4)
-    cols[0].metric(t("Dominio", "Domain"), status["domain"])
-    cols[1].metric(t("Versión spec", "Spec version"),
-                   status["spec_version"] or status["bundle_version"]
-                   or t("desconocida", "unknown"))
-    cols[2].metric(t("Grupos", "Groups"),
-                   f"{status['counts']['by_type']['groups']:,}")
-    cols[3].metric(t("Técnicas", "Techniques"),
-                   f"{status['counts']['by_type']['techniques']:,}")
-    date_label = (t("Descargado", "Downloaded")
-                  if status["date_source"] == "download_record"
-                  else t("Fecha del archivo local (sin registro de descarga)",
-                         "Local file date (no download record)"))
-    st.caption(
-        f"{date_label}: **{status['downloaded_at'] or '—'}**"
-        + (t(f" · hace {status['age_days']} día(s)",
-             f" · {status['age_days']} day(s) ago")
-           if status["age_days"] is not None else "")
-        + t(f" · {(status['size_bytes'] or 0) / 1e6:.1f} MB · huella "
-            f"`{(status['fingerprint'] or '')[:12]}`",
-            f" · {(status['size_bytes'] or 0) / 1e6:.1f} MB · fingerprint "
-            f"`{(status['fingerprint'] or '')[:12]}`"))
-    if status["stale"]:
-        st.warning(t(
-            "La copia local tiene más de 90 días: considera comprobar si "
-            "MITRE ha publicado una versión nueva. La antigüedad no "
-            "significa que los datos sean incorrectos.",
-            "The local copy is over 90 days old: consider checking "
-            "whether MITRE has published a newer release. Age does not "
-            "mean the data is wrong."))
-    count_labels = {
-        "groups": t("Grupos", "Groups"),
-        "techniques": t("Técnicas", "Techniques"),
-        "malware": "Malware", "tools": t("Herramientas", "Tools"),
-        "campaigns": t("Campañas", "Campaigns"),
-        "tactics": t("Tácticas", "Tactics"),
-        "mitigations": t("Mitigaciones", "Mitigations"),
-        "relationships": t("Relaciones", "Relationships"),
-    }
-    st.dataframe(
-        pd.DataFrame([{t("Tipo", "Type"): count_labels[key],
-                       t("Activos", "Active"): value}
-                      for key, value in status["counts"]["by_type"].items()]),
-        hide_index=True, width="stretch")
-    st.caption(t(
-        f"Objetos totales: {status['counts']['total_objects']:,} · "
-        f"activos: {status['counts']['active_objects']:,} · "
-        f"revocados: {status['counts']['revoked']} · "
-        f"deprecados: {status['counts']['deprecated']}",
-        f"Total objects: {status['counts']['total_objects']:,} · "
-        f"active: {status['counts']['active_objects']:,} · "
-        f"revoked: {status['counts']['revoked']} · "
-        f"deprecated: {status['counts']['deprecated']}"))
-    if status["previous"]["present"]:
-        totals = status["diff_totals"] or {}
-        st.info(t(
-            f"Snapshot anterior retenido (spec "
-            f"{status['previous']['spec_version'] or '—'}): frente a él, "
-            f"la copia actual suma {totals.get('added', 0)} añadidos, "
-            f"{totals.get('removed', 0)} eliminados y "
-            f"{totals.get('changed', 0)} modificados en grupos, técnicas, "
-            f"malware, herramientas y campañas. Detalle en Cambios.",
-            f"Previous snapshot retained (spec "
-            f"{status['previous']['spec_version'] or '—'}): against it, "
-            f"the current copy has {totals.get('added', 0)} added, "
-            f"{totals.get('removed', 0)} removed and "
-            f"{totals.get('changed', 0)} changed across groups, "
-            f"techniques, malware, tools and campaigns. Detail under "
-            f"Changes."))
-    else:
-        st.info(t(
-            "Todavía no hay snapshot anterior: se retendrá la copia actual "
-            "la primera vez que actualices el dataset.",
-            "No previous snapshot yet: the current copy will be retained "
-            "the first time you update the dataset."))
-    if st.button(t("Comprobar y descargar actualización (con vista previa)",
-                   "Check and download update (with preview)"),
-                 type="primary", key="dataset_check_update"):
-        with st.spinner(t("Consultando MITRE…", "Checking MITRE…")):
-            try:
-                fetch_remote_attack_data.clear()
-                remote = fetch_remote_attack_data(selected_domain)
-                st.session_state["remote_attack_data"] = remote
-                st.session_state["remote_attack_domain"] = selected_domain
-                st.session_state["remote_check_error"] = ""
-            except (requests.RequestException, ValueError) as error:
-                st.session_state["remote_check_error"] = str(error)
-                st.session_state["remote_error_domain"] = selected_domain
-    remote_data = (st.session_state.get("remote_attack_data")
-                   if st.session_state.get("remote_attack_domain")
-                   == selected_domain else None)
-    if remote_data:
-        summary = update_summary(attack_data, remote_data)
-        if not summary["changed"]:
-            st.success(t("La base local ya coincide con la de MITRE.",
-                         "The local dataset already matches MITRE."))
-        else:
-            totals = summary["totals"]
-            st.warning(t(
-                f"Actualización disponible (spec "
-                f"{summary['current_spec'] or '—'} → "
-                f"{summary['remote_spec'] or '—'}): "
-                f"{totals['added']} añadidos, {totals['removed']} "
-                f"eliminados y {totals['changed']} modificados en grupos, "
-                f"técnicas, malware, herramientas y campañas. Al aplicar "
-                f"se retiene la copia actual como snapshot anterior.",
-                f"Update available (spec "
-                f"{summary['current_spec'] or '—'} → "
-                f"{summary['remote_spec'] or '—'}): "
-                f"{totals['added']} added, {totals['removed']} removed "
-                f"and {totals['changed']} changed across groups, "
-                f"techniques, malware, tools and campaigns. Applying it "
-                f"retains the current copy as the previous snapshot."))
-            if st.button(t("Aplicar actualización", "Apply update"),
-                         type="primary", key="dataset_apply_update"):
-                try:
-                    _save_bundle(remote_data, DATA_FILE)
-                    for key in ("remote_attack_data", "remote_attack_domain",
-                                "remote_check_error", "remote_error_domain"):
-                        st.session_state.pop(key, None)
-                    st.cache_data.clear()
-                    st.rerun()
-                except OSError as error:
-                    st.error(t(f"No se pudo guardar la actualización: {error}",
-                               f"Could not save the update: {error}"))
 
 
 def render_changes(ctx):
