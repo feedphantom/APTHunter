@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Iterable
+from collections.abc import Iterable
 
 from apt_hunter.core import attack_external_id
 from apt_hunter.reverse import parse_technique_ids
