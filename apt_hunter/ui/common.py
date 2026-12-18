@@ -44,7 +44,7 @@ def _suite_url(variable: str, default: str) -> str:
             and parsed.password is None
             and not any(character.isspace() or character == "\\" for character in candidate)
         ):
-            parsed.port  # Reject malformed or out-of-range ports.
+            _ = parsed.port  # Reject malformed or out-of-range ports.
             return candidate
     except ValueError:
         pass

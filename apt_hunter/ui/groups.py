@@ -118,7 +118,11 @@ def render_techniques_reverse(ctx):
                     indexes,
                     queried,
                     name=t("APTHunter · técnicas ReverseHunter", "APTHunter · ReverseHunter techniques"),
-                    domain=selected_domain,
+                    domain=selected_domain, language=ctx.ui_language,
+                    origin=t(
+                        "técnicas seleccionadas en la vista Técnicas → grupos de APTHunter",
+                        "techniques selected in APTHunter's Techniques → groups view",
+                    ),
                     comment=t(
                         "Técnica indicada manualmente o importada de un bundle de ReverseHunter.",
                         "Technique entered manually or imported from a ReverseHunter bundle.",

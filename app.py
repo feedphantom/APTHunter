@@ -20,7 +20,7 @@ from apt_hunter.ui.common import (
     load_choices,
 )
 from apt_hunter.ui.context import ViewContext
-from hunter_common import t
+from hunter_common import brand_css, brand_icon_path, render_brand_footer, render_brand_header, t
 
 ROOT = Path(__file__).resolve().parent
 ATTACK_DATASETS = attack_datasets()
@@ -37,9 +37,10 @@ SUITE_APPS = (
 )
 
 
+_icon = brand_icon_path("APTHunter")
 st.set_page_config(
-    page_title="APTHunter · MITRE ATT&CK Explorer",
-    page_icon="🕵️",
+    page_title="APTHunter · Hunter Suite",
+    page_icon=str(_icon) if _icon else "🕵️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -47,7 +48,9 @@ st.set_page_config(
 st.sidebar.selectbox("🌐 Idioma / Language", ["es", "en"], key="ui_language",
                      format_func=lambda value: "Español" if value == "es" else "English")
 ui_language = st.session_state.get("ui_language", "es")
-st.sidebar.title("🕵️ APTHunter")
+if _icon:
+    st.sidebar.image(str(_icon), width=56)
+st.sidebar.title("APTHunter")
 st.sidebar.caption(t("Explorador de inteligencia de amenazas · MITRE ATT&CK",
                      "Threat intelligence explorer · MITRE ATT&CK"))
 with st.sidebar.expander(t("Aplicaciones de la suite", "Suite applications")):
@@ -105,14 +108,10 @@ st.sidebar.divider()
 DATA_FILE = ATTACK_DATASETS[selected_domain]
 PREVIOUS_DATA_FILE = DATA_FILE.with_name(DATA_FILE.stem + ".previous.json")
 
+st.markdown(brand_css("APTHunter"), unsafe_allow_html=True)
 st.markdown(
     """
     <style>
-      .block-container {max-width: 1500px; padding-top: 2rem; padding-bottom: 3rem;}
-      [data-testid="stMetric"] {background: #f5f7fb; border: 1px solid #e6eaf2;
-        padding: 1rem 1.1rem; border-radius: 0.8rem;}
-      [data-testid="stMetricLabel"], [data-testid="stMetricValue"] {color: #172033 !important;}
-      [data-testid="stMetricLabel"] {font-size: .9rem; color: #475569 !important;}
       h1 {letter-spacing: -0.035em;}
       [data-testid="stSidebar"] [data-testid="stSelectbox"] {margin-bottom: .35rem;}
       [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {gap: .08rem;}
@@ -148,7 +147,7 @@ else:
     local_data_error = ""
 
 if attack_data is None:
-    st.title("🕵️ APTHunter")
+    render_brand_header("APTHunter", "")
     st.error(local_data_error or t(f"No se encontró el archivo local de ATT&CK {selected_domain}.", f"No local ATT&CK {selected_domain} file was found."))
     st.write(t(f"Descarga una copia válida de ATT&CK {selected_domain} para iniciar este dominio.", f"Download a valid copy of ATT&CK {selected_domain} to start using this domain."))
     if st.button(t("Descargar datos oficiales de MITRE", "Download official MITRE data")):
@@ -220,8 +219,7 @@ with st.sidebar:
     st.divider()
     st.caption(t(f"Fuente: MITRE ATT&CK {selected_domain}. Revisa las referencias antes de tomar decisiones.", f"Source: MITRE ATT&CK {selected_domain}. Check the references before making decisions."))
 
-st.title("APTHunter")
-st.markdown(t(
+render_brand_header("APTHunter", t(
     "Explora grupos, técnicas y herramientas documentadas en ATT&CK. "
     "Los filtros usan los campos publicados por MITRE.",
     "Explore groups, techniques and tools documented in ATT&CK. "
@@ -288,3 +286,4 @@ elif active_view in _VIEWS_RENDER:
 
 st.divider()
 st.caption(t("APTHunter · Datos de MITRE ATT&CK. Las atribuciones reflejan la fuente y requieren contexto.", "APTHunter · MITRE ATT&CK data. Attributions reflect the source and require context."))
+render_brand_footer("APTHunter")

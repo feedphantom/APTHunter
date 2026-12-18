@@ -95,6 +95,7 @@ def render_compare(ctx):
                     indexes,
                     selected_group_ids,
                     domain=selected_domain,
+                    language=ctx.ui_language,
                     name=t("APTHunter · comparación de grupos", "APTHunter · group comparison"),
                 ),
                 ensure_ascii=False,
@@ -106,8 +107,8 @@ def render_compare(ctx):
         )
         st.caption(
             t(
-                "En la capa, la puntuación de cada técnica es cuántos de los grupos comparados la usan según ATT&CK.",
-                "In the layer, each technique score is how many of the compared groups use it according to ATT&CK.",
+                "En la capa, la puntuación de cada técnica es cuántos de los grupos comparados la usan según ATT&CK. La capa incluye el origen y la fecha de exportación en la descripción, los metadatos y el comentario de cada técnica.",
+                "In the layer, each technique score is how many of the compared groups use it according to ATT&CK. The layer records its origin and export date in the description, metadata and every technique comment.",
             )
         )
 
@@ -126,7 +127,9 @@ def render_navigator(ctx):
             "local: las reglas no se ejecutan ni salen de tu equipo. La "
             "cobertura es por etiquetas `attack.t####` de cada regla: una "
             "etiqueta es lo que declara su autor, no prueba que la regla "
-            "dispare. Sin atribución automática: es contexto documentado.",
+            "dispare. Sin atribución automática: es contexto documentado. "
+            "Cada capa incluye el origen y la fecha de exportación en la "
+            "descripción, los metadatos y el comentario de cada técnica.",
             "Export an ATT&CK Navigator layer (format 4.5) from a group, a "
             "comparison or ReverseHunter techniques, and check those "
             "techniques against Sigma rules you upload (for example "
@@ -134,7 +137,9 @@ def render_navigator(ctx):
             "locally: rules are never executed or sent anywhere. Coverage "
             "is based on each rule's `attack.t####` tags: a tag is its "
             "author's claim, not proof the rule would fire. No automatic "
-            "attribution: this is documented context.",
+            "attribution: this is documented context. Every layer records "
+            "its origin and export date in the description, metadata and "
+            "every technique comment.",
         )
     )
     source_kind = st.radio(
@@ -161,7 +166,8 @@ def render_navigator(ctx):
         if chosen:
             target_ids = group_technique_ids(indexes, chosen)
             target_label = group_name(chosen)
-            layer = group_layer(indexes, chosen, domain=selected_domain)
+            layer = group_layer(indexes, chosen, domain=selected_domain,
+                                language=ctx.ui_language)
     elif source_kind == "Comparación de grupos":
         chosen_many = st.multiselect(
             t("Elige entre 2 y 5 grupos", "Choose 2 to 5 groups"),
@@ -177,6 +183,7 @@ def render_navigator(ctx):
                 indexes,
                 chosen_many,
                 domain=selected_domain,
+                language=ctx.ui_language,
                 name=t("APTHunter · comparación de grupos", "APTHunter · group comparison"),
             )
         else:
@@ -217,7 +224,11 @@ def render_navigator(ctx):
                 indexes,
                 target_ids,
                 name=t("APTHunter · técnicas ReverseHunter", "APTHunter · ReverseHunter techniques"),
-                domain=selected_domain,
+                domain=selected_domain, language=ctx.ui_language,
+                origin=t(
+                    "técnicas objetivo seleccionadas en la vista Navigator y cobertura de APTHunter",
+                    "target techniques selected in APTHunter's Navigator & coverage view",
+                ),
                 comment=t(
                     "Técnica indicada manualmente o importada de un bundle de ReverseHunter.",
                     "Technique entered manually or imported from a ReverseHunter bundle.",
@@ -345,7 +356,7 @@ def render_navigator(ctx):
                             f"APTHunter · cobertura Sigma · {target_label}",
                             f"APTHunter · Sigma coverage · {target_label}",
                         ),
-                        domain=selected_domain,
+                        domain=selected_domain, language=ctx.ui_language,
                     ),
                     ensure_ascii=False,
                     indent=2,

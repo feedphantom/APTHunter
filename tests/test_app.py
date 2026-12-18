@@ -79,6 +79,12 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertTrue(any(
             "1 técnica(s) objetivo: T1059.001" in item.value
             for item in app.caption))
+        self.assertIn(
+            "Descargar capa ATT&CK Navigator (JSON)",
+            [item.label for item in app.download_button])
+        self.assertTrue(any(
+            "origen y la fecha de exportación" in item.value
+            for item in app.caption))
 
     def test_mobile_domain_selection_offers_download_without_crashing(self):
         app = AppTest.from_file(APP_PATH, default_timeout=45).run()
@@ -295,6 +301,12 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn("Group comparison", source_radio.options)
         self.assertTrue(any(
             "target technique(s): T1059.001" in item.value
+            for item in app.caption))
+        self.assertIn(
+            "Download ATT&CK Navigator layer (JSON)",
+            [item.label for item in app.download_button])
+        self.assertTrue(any(
+            "origin and export date" in item.value
             for item in app.caption))
 
     def test_english_changes_view_and_public_sources(self):
