@@ -36,10 +36,15 @@ python -m streamlit run app.py --server.address 127.0.0.1
 - The ATT&CK dataset is downloaded and validated on first use and is not versioned in the repo; tests must not depend on network access or on a specific dataset release.
 - Context is not attribution: do not add scoring or wording that attributes activity to a group automatically.
 
-`hunter_common.py` (and `hunter_bridge.py` where present) is a vendored
-copy of the suite's shared contract: changes to it must be replicated
-identically in the other repositories and the shared-code manifest updated
-in the same round, or the divergence check will fail.
+`hunter_common.py` and `hunter_bridge.py` are thin compatibility
+shims over the `hunter-shared` package (v0.1.1, pinned by full commit
+SHA `62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in
+`requirements.txt`, `requirements-lock.txt` and `pyproject.toml`;
+`tests/test_hunter_shared_pin.py` guards the pin). New code should
+import `hunter_shared.*` directly; shared changes land in the
+`hunter-shared` repository and arrive here as a reviewed pin bump.
+`ui_states.py` is still vendored locally in this repository, so keep
+its copies in sync across the suite.
 
 ## Pull requests
 

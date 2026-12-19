@@ -20,6 +20,13 @@ been published yet.
   resolution via this checkout as `base_dir`), so
   `shared_code_manifest.json` is retired in favour of a pin test.
   Bundle/index contract unchanged; rollback is reverting this change.
+- Documentation cleanup after the `hunter-shared` migration:
+  `RELEASING.md`, `CONTRIBUTING.md`, `docs/ui-accessibility.md`,
+  `docs/quality.md` and the pull request template no longer describe
+  the retired `shared_code_manifest.json` or vendored shared copies;
+  they now describe the `hunter-shared` v0.1.1 pin (full commit SHA),
+  the `hunter_common.py` / `hunter_bridge.py` shims, and
+  `ui_states.py` as still vendored locally. No behaviour change.
 
 ### Added
 
