@@ -18,6 +18,4 @@
 - [ ] No real indicators, case data, credentials or samples anywhere
 - [ ] If shared contract/interchange/branding changed: the change landed
       in `hunter-shared` and the pin was bumped here (`requirements.txt`,
-      `requirements-lock.txt`, `pyproject.toml`, pin test, changelog);
-      if `ui_states.py` changed, its vendored copies are kept in sync
-      across the suite
+      `requirements-lock.txt`, `pyproject.toml`, pin test, changelog)

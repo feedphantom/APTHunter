@@ -20,8 +20,8 @@ the pull request that introduced it.
 1. Preflight on `main`: CI green; `CHANGELOG.md` `Unreleased` lists
    every user-visible change since the last tag (honest
    limits included, synthetic/demo data labelled as such);
-   the `hunter-shared` pin is the intended one (v0.1.1, pinned by
-   full commit SHA `62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8`
+   the `hunter-shared` pin is the intended one (v0.2.0, pinned by
+   full commit SHA `f3da90318bef125f8499b62f547b0c02551b5ea0`
    in `requirements.txt`, `requirements-lock.txt` and
    `pyproject.toml`, guarded by `tests/test_hunter_shared_pin.py`).
 2. Choose the version: patch for fixes only, minor for added
@@ -44,8 +44,8 @@ the pull request that introduced it.
 ## Shared code
 
 The suite's shared contract, interchange layer and branding helpers
-live in the `hunter-shared` package (v0.1.1), pinned by full commit
-SHA `62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in
+live in the `hunter-shared` package (v0.2.0), pinned by full commit
+SHA `f3da90318bef125f8499b62f547b0c02551b5ea0` in
 `requirements.txt`, `requirements-lock.txt` and `pyproject.toml`;
 `tests/test_hunter_shared_pin.py` enforces the pin and installed
 version in CI. `hunter_common.py` and `hunter_bridge.py` are thin
@@ -56,6 +56,5 @@ releasing a new `hunter-shared` version and bumping the pin here in a
 reviewed pull request (all three pin locations, the pin-test version
 and the changelog), as in the other Hunter repositories. The old
 vendored copies and `shared_code_manifest.json` are retired.
-`ui_states.py` is still vendored locally in this repository (it has
-not moved into the package); keep its copies in sync across the
-suite until it migrates.
+`ui_states.py` is likewise a thin
+compatibility shim over `hunter_shared.ui_states`.

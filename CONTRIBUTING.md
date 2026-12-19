@@ -37,14 +37,14 @@ python -m streamlit run app.py --server.address 127.0.0.1
 - Context is not attribution: do not add scoring or wording that attributes activity to a group automatically.
 
 `hunter_common.py` and `hunter_bridge.py` are thin compatibility
-shims over the `hunter-shared` package (v0.1.1, pinned by full commit
-SHA `62ebe1f09471c4fc8911aa2d5ef6e0464d0f6cd8` in
+shims over the `hunter-shared` package (v0.2.0, pinned by full commit
+SHA `f3da90318bef125f8499b62f547b0c02551b5ea0` in
 `requirements.txt`, `requirements-lock.txt` and `pyproject.toml`;
 `tests/test_hunter_shared_pin.py` guards the pin). New code should
 import `hunter_shared.*` directly; shared changes land in the
 `hunter-shared` repository and arrive here as a reviewed pin bump.
-`ui_states.py` is still vendored locally in this repository, so keep
-its copies in sync across the suite.
+`ui_states.py` is likewise a thin
+compatibility shim over `hunter_shared.ui_states`.
 
 ## Pull requests
 
