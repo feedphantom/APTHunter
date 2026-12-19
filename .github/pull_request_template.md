@@ -16,5 +16,8 @@
 - [ ] README updated if behaviour/limits/setup changed
 - [ ] New UI strings in ES and EN
 - [ ] No real indicators, case data, credentials or samples anywhere
-- [ ] If `hunter_common.py`/`hunter_bridge.py` changed: replicated in the
-      other repos and shared-code manifest updated
+- [ ] If shared contract/interchange/branding changed: the change landed
+      in `hunter-shared` and the pin was bumped here (`requirements.txt`,
+      `requirements-lock.txt`, `pyproject.toml`, pin test, changelog);
+      if `ui_states.py` changed, its vendored copies are kept in sync
+      across the suite
