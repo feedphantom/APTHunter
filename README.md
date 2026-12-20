@@ -108,7 +108,7 @@ If the local bundle is missing or invalid, the app offers to download a validate
 
 ## Optional sources and credentials
 
-- **CISA KEV:** The Vulnerabilities tab downloads CISA's public JSON catalog when requested.
+- **CISA KEV:** The Vulnerabilities tab downloads CISA's public JSON catalog when requested. Loading it also caches it locally (`data/cisa-kev.json`) and indexes it in the suite global search (`kev:<CVE-ID>`), alongside ATT&CK groups, techniques and software from the local Enterprise dataset (`attack-group:`/`attack-technique:`/`attack-software:`); HunterSuite refresh re-reads those local files offline and prunes only namespaces whose source enumeration is complete. KEV therefore needs one explicit prior load, and Mobile/ICS domains are not indexed.
 - **NVD, CVE List, and EPSS:** Submit an individual CVE ID to read its NVD enrichment, official CVE JSON record, and daily FIRST EPSS probability/percentile. EPSS is a predictive score, not confirmation of exploitation. NVD works without an API key at a lower request limit. To configure one, set `NVD_API_KEY` in the environment before starting Streamlit.
 - **Malpedia:** The API requires a personal token. Generate one in Malpedia settings, then set `MALPEDIA_API_TOKEN` in the environment before starting Streamlit. APTHunter does not store or display the token.
 - **World map:** The Map tab loads the public MISP Galaxy Threat Actor cluster on request and caches it for 24 hours. MISP actor entries are joined to ATT&CK group IDs where possible, using exact unambiguous aliases only as a fallback. Country values are analytical attributions from MISP; they do not represent observed operator locations or attack origins/destinations. References and MISP confidence are shown alongside each match.
