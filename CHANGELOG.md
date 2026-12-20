@@ -7,6 +7,24 @@ See `RELEASING.md` for how a release is cut; tags and GitHub Releases are publis
 
 ## [Unreleased]
 
+### Added
+
+- Global-search coverage for techniques, software and CISA KEV
+  (tanda 3): `apt_hunter/search_index.py` projects the local
+  Enterprise dataset into the shared Hunter index under
+  `attack-group:` (unchanged), `attack-technique:` and
+  `attack-software:` (malware + tools), and the KEV catalog under
+  `kev:<CVE-ID>` (severity `high` = known exploited, no incident
+  attribution). Loading KEV in the UI now also caches it locally
+  (`data/cisa-kev.json`, Git-ignored) and indexes it, so HunterSuite
+  refresh can re-read it offline; the dataset screen gains an
+  explicit index action (Enterprise only, to avoid mixing domain
+  namespaces). Pruning is per namespace and only against a complete
+  enumeration: absent/corrupt/capped sources are skipped, never
+  pruned blind, and `public-intel:`/case rows are untouched.
+  Limits: no new network — KEV needs one explicit prior load and
+  ATT&CK the local dataset download; Mobile/ICS are not indexed.
+
 ### Changed
 
 - `hunter-shared` pin bumped to v0.3.0 (full commit SHA): FTS5 search

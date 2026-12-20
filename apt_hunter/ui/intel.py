@@ -59,6 +59,15 @@ def render_vulnerabilities(ctx):
             with st.spinner(t("Descargando catálogo de CISA…", "Downloading the CISA catalog…")):
                 st.session_state["cisa_kev"] = get_cisa_kev()
                 st.session_state.pop("cisa_kev_error", None)
+                # Cache + index locally so the suite global search can
+                # refresh KEV offline; best effort, never blocks KEV.
+                try:
+                    from apt_hunter.search_index import sync_search_index
+                    report = sync_search_index(
+                        kev_catalog=st.session_state["cisa_kev"])
+                    st.session_state["cisa_kev_indexed"] = report
+                except Exception:  # noqa: BLE001 - KEV view stays usable
+                    st.session_state.pop("cisa_kev_indexed", None)
         except (requests.RequestException, ValueError) as error:
             st.session_state["cisa_kev_error"] = str(error)
     if st.session_state.get("cisa_kev_error"):
@@ -68,6 +77,17 @@ def render_vulnerabilities(ctx):
                 f"Could not load CISA KEV: {st.session_state['cisa_kev_error']}",
             )
         )
+    if st.session_state.get("cisa_kev_indexed"):
+        kev_report = st.session_state["cisa_kev_indexed"]
+        st.caption(t(
+            f"Catálogo cacheado en local e indexado en el buscador "
+            f"global de la suite ({kev_report['sources']['kev']['indexed']:,} "
+            f"registros KEV; {kev_report['removed']} fantasma(s) "
+            f"retirado(s)). El refresco de HunterSuite lo relee sin red.",
+            f"Catalog cached locally and indexed in the suite global "
+            f"search ({kev_report['sources']['kev']['indexed']:,} KEV "
+            f"records; {kev_report['removed']} ghost(s) removed). "
+            f"HunterSuite refresh re-reads it offline."))
     kev_catalog = st.session_state.get("cisa_kev")
     kev_ids = set()
     if kev_catalog:
@@ -418,6 +438,36 @@ def render_dataset(ctx):
             "la primera vez que actualices el dataset.",
             "No previous snapshot yet: the current copy will be retained "
             "the first time you update the dataset."))
+    if selected_domain == "Enterprise" and attack_data:
+        if st.button(t("Indexar grupos, técnicas y software en el "
+                       "buscador global",
+                       "Index groups, techniques and software in the "
+                       "global search"),
+                     key="dataset_index_search"):
+            try:
+                from apt_hunter.search_index import sync_search_index
+                report = sync_search_index(attack_data=attack_data)
+                st.success(t(
+                    f"Indexados {report['sources']['attack']['indexed']:,} "
+                    f"objetos ATT&CK (grupos, técnicas, software); "
+                    f"{report['removed']} fantasma(s) retirado(s) del "
+                    f"índice. Todo local, sin red.",
+                    f"Indexed {report['sources']['attack']['indexed']:,} "
+                    f"ATT&CK objects (groups, techniques, software); "
+                    f"{report['removed']} ghost(s) removed from the "
+                    f"index. All local, no network."))
+            except Exception as error:  # noqa: BLE001 - dataset view stays
+                st.warning(t(
+                    f"No se pudo indexar ({type(error).__name__}); el "
+                    f"dataset local no se ha tocado.",
+                    f"Could not index ({type(error).__name__}); the "
+                    f"local dataset was not touched."))
+    elif selected_domain != "Enterprise":
+        st.caption(t(
+            "El buscador global indexa el dominio Enterprise; este "
+            "dominio no se indexa para no mezclar namespaces.",
+            "The global search indexes the Enterprise domain; this "
+            "domain is not indexed to avoid mixing namespaces."))
     if st.button(t("Comprobar y descargar actualización (con vista previa)",
                    "Check and download update (with preview)"),
                  type="primary", key="dataset_check_update"):
