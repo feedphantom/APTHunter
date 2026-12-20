@@ -20,8 +20,8 @@ the pull request that introduced it.
 1. Preflight on `main`: CI green; `CHANGELOG.md` `Unreleased` lists
    every user-visible change since the last tag (honest
    limits included, synthetic/demo data labelled as such);
-   the `hunter-shared` pin is the intended one (v0.2.0, pinned by
-   full commit SHA `f3da90318bef125f8499b62f547b0c02551b5ea0`
+   the `hunter-shared` pin is the intended one (v0.3.0, pinned by
+   full commit SHA `4eccd9aa41dd5556f52fe4ef87e2fb65ab563c6e`
    in `requirements.txt`, `requirements-lock.txt` and
    `pyproject.toml`, guarded by `tests/test_hunter_shared_pin.py`).
 2. Choose the version: patch for fixes only, minor for added
@@ -44,8 +44,8 @@ the pull request that introduced it.
 ## Shared code
 
 The suite's shared contract, interchange layer and branding helpers
-live in the `hunter-shared` package (v0.2.0), pinned by full commit
-SHA `f3da90318bef125f8499b62f547b0c02551b5ea0` in
+live in the `hunter-shared` package (v0.3.0), pinned by full commit
+SHA `4eccd9aa41dd5556f52fe4ef87e2fb65ab563c6e` in
 `requirements.txt`, `requirements-lock.txt` and `pyproject.toml`;
 `tests/test_hunter_shared_pin.py` enforces the pin and installed
 version in CI. `hunter_common.py` and `hunter_bridge.py` are thin
