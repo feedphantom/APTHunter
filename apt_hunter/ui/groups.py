@@ -22,6 +22,12 @@ from apt_hunter.navigator import (
     techniques_layer,
 )
 from apt_hunter.output import csv_rows, html_report
+from apt_hunter.prior_mentions import (
+    MAX_GROUPS_WITH_PANEL,
+    group_entities,
+    group_exclude,
+    render_prior_panel,
+)
 from apt_hunter.reverse import groups_for_techniques, parse_bundle_techniques, parse_technique_ids
 from apt_hunter.sources import (
     match_eurepoc_events_to_groups,
@@ -260,7 +266,16 @@ def render_groups(ctx):
             mime="application/json",
         )
 
-        for group in results:
+        if len(results) > MAX_GROUPS_WITH_PANEL:
+            st.caption(t(
+                f"El panel «ya visto en la suite» se consulta solo en las "
+                f"primeras {MAX_GROUPS_WITH_PANEL} tarjetas; filtra para "
+                "verlo en un grupo concreto.",
+                f"The “already seen in the suite” panel is checked only "
+                f"on the first {MAX_GROUPS_WITH_PANEL} cards; filter to "
+                "see it for a specific group.",
+            ))
+        for position, group in enumerate(results):
             with st.container(border=True):
                 title_col, link_col, news_col = st.columns([4, 1, 1])
                 title_col.subheader(group.get("name") or t("Grupo sin nombre", "Unnamed group"))
@@ -270,6 +285,10 @@ def render_groups(ctx):
                 aliases = _values(group.get("aliases"))
                 if aliases:
                     st.caption("Alias: " + " · ".join(aliases))
+                if position < MAX_GROUPS_WITH_PANEL:
+                    render_prior_panel(group_entities(group),
+                                       exclude=group_exclude(group),
+                                       language=ui_language)
                 summary_cols = st.columns(4)
                 summary_cols[0].caption(t("Países", "Countries"))
                 summary_cols[0].write(", ".join(_values(group.get("countries"))) or t("Sin datos", "No data"))
