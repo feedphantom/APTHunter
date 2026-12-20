@@ -22,6 +22,7 @@ from apt_hunter.core import (
     compare_attack_bundles,
 )
 from apt_hunter.dataset import dataset_status, update_summary
+from apt_hunter.prior_mentions import cve_entity, cve_exclude, render_prior_panel
 from apt_hunter.sources import (
     misp_country_attributions,
     nvd_summary,
@@ -143,6 +144,10 @@ def render_vulnerabilities(ctx):
                 width="stretch",
                 column_config={"NVD": st.column_config.LinkColumn("NVD")},
             )
+        filtered_cve = cve_entity(kev_filter)
+        if filtered_cve and filtered_cve in kev_ids:
+            render_prior_panel([filtered_cve], exclude=cve_exclude(filtered_cve),
+                               language=ctx.ui_language)
     else:
         st.info(
             t(
@@ -180,6 +185,10 @@ def render_vulnerabilities(ctx):
             st.session_state["epss_error"] = str(error)
     lookup_id = st.session_state.get("nvd_lookup_id")
     if lookup_id or st.session_state.get("cve_program_id"):
+        consulted_cve = cve_entity(lookup_id or st.session_state.get("cve_program_id"))
+        if consulted_cve:
+            render_prior_panel([consulted_cve], exclude=cve_exclude(consulted_cve),
+                               language=ctx.ui_language)
         if lookup_id in kev_ids:
             st.warning(
                 t("CISA KEV incluye esta CVE como explotada conocida.", "CISA KEV lists this CVE as known exploited.")

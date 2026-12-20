@@ -9,6 +9,17 @@ See `RELEASING.md` for how a release is cut; tags and GitHub Releases are publis
 
 ### Added
 
+- «Ya visto en la suite» panel (tanda 4): group cards (first 10 shown)
+  and the consulted/filtered CVE now check the shared local index for
+  prior mentions of the group name + first aliases (max 5 entities) or
+  the CVE, reusing hunter-shared `find_prior_mentions` /
+  `render_prior_mentions` as InfoHunter does. Read-only, no network, no
+  automatic attribution; the tool's own `attack-group:`/`kev:` rows are
+  excluded, and a missing index renders an honest empty panel without
+  creating anything. Limits: multi-word aliases only match when they
+  are recorded as entities in the index (text mentions match single
+  tokens), and groups beyond the first 10 cards need filtering first.
+
 - Global-search coverage for techniques, software and CISA KEV
   (tanda 3): `apt_hunter/search_index.py` projects the local
   Enterprise dataset into the shared Hunter index under
