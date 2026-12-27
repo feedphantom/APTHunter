@@ -37,7 +37,7 @@ python-dateutil==4.0.0
 pytz==2025.2
 referencing==0.37.0
 requests==2.34.2
-rpds-py==0.27.1
+rpds-py==2026.9.1
 simplejson==4.3.0
 six==1.17.0
 smmap==5.0.3
