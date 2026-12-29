@@ -14,9 +14,9 @@ dynamic = ["version"]
 description = "MITRE ATT&CK group and technique context (Hunter suite)"
 requires-python = ">=3.11"
 dependencies = [
-    "streamlit==1.68.0",
+    "streamlit==1.69.0",
     "pandas==2.3.3",
-    "plotly==7.2.0",
+    "plotly==7.3.0",
     "pycountry==26.2.16",
     "requests==2.34.2",
     "truststore==0.10.5",
