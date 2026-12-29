@@ -6,7 +6,7 @@ altair==6.4.0
 annotated-types==0.8.0
 antlr4-python3-runtime==4.13.2
 attackcti==0.6.4
-attrs==25.4.0
+attrs==26.1.0
 blinker==1.9.0
 cachetools==8.0.5
 certifi==2026.11.20
