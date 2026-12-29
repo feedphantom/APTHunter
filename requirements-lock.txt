@@ -27,7 +27,7 @@ packaging==26.4
 pandas==2.3.3
 plotly==7.2.0
 pillow==11.3.0
-protobuf==6.32.1
+protobuf==7.37.1
 pyarrow==26.0.1
 pycountry==26.2.16
 pydantic==2.14.4
