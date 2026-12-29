@@ -2,9 +2,9 @@
 # attackcti / taxii2-client / stix2 were dropped: nothing imports them;
 # the MITRE dataset is downloaded as JSON with requests and parsed with
 # the standard library. See pyproject.toml.
-streamlit==1.68.0
+streamlit==1.69.0
 pandas==2.3.3
-plotly==7.2.0
+plotly==7.3.0
 pycountry==26.2.16
 requests==2.34.2
 truststore==0.10.5
