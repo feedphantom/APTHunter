@@ -7,6 +7,13 @@ See `RELEASING.md` for how a release is cut; tags and GitHub Releases are publis
 
 ## [Unreleased]
 
+### Fixed
+
+- World map: removed the invalid `fetch_remote_attack_data.clear()`
+  call that crashed MISP data refresh, themed the choropleth and
+  country ranking for the dark UI, restored country labels in the
+  ranking, and stopped listing every group in the map hover.
+
 ### Changed
 
 - Release automation documented: a monthly workflow prepares the
