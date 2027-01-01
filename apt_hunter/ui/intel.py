@@ -910,7 +910,7 @@ def render_world_map(ctx):
             locationmode="ISO-3",
             color="grupos",
             hover_name="country",
-            hover_data={"iso3": False, "grupos": True, "nombres": True},
+            hover_data={"iso3": False, "grupos": True, "nombres": False},
             color_continuous_scale=[[0, "#bae6fd"], [0.35, "#38bdf8"], [0.7, "#2563eb"], [1, "#7c3aed"]],
             labels={
                 "grupos": t("Grupos atribuidos", "Attributed groups"),
@@ -922,21 +922,22 @@ def render_world_map(ctx):
             showcoastlines=True,
             coastlinecolor="#94a3b8",
             showcountries=True,
-            countrycolor="#ffffff",
+            countrycolor="#334155",
             showland=True,
-            landcolor="#e8eef5",
+            landcolor="#1e293b",
             showocean=True,
-            oceancolor="#f2f7fc",
+            oceancolor="#0b1220",
+            bgcolor="rgba(0,0,0,0)",
             projection_type="natural earth",
             projection_scale=1.12,
         )
-        figure.update_traces(marker_line_color="#ffffff", marker_line_width=0.7)
+        figure.update_traces(marker_line_color="#0f172a", marker_line_width=0.7)
         figure.update_layout(
             height=560,
             margin={"r": 8, "t": 12, "l": 8, "b": 8},
-            paper_bgcolor="#f8fafc",
-            plot_bgcolor="#f8fafc",
-            font={"color": "#172033"},
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font={"color": "#e2e8f0"},
             coloraxis_colorbar={"title": t("Grupos", "Groups"), "thickness": 14},
         )
         map_col, ranking_col = st.columns([2.4, 1], gap="large")
@@ -957,12 +958,12 @@ def render_world_map(ctx):
             )
             ranking_figure.update_layout(
                 height=500,
-                margin={"r": 12, "t": 8, "l": 4, "b": 8},
-                paper_bgcolor="#f8fafc",
-                plot_bgcolor="#f8fafc",
+                margin={"r": 36, "t": 8, "l": 110, "b": 8},
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
                 showlegend=False,
                 coloraxis_showscale=False,
-                font={"color": "#172033"},
+                font={"color": "#e2e8f0"},
             )
             ranking_figure.update_traces(marker_line_width=0, textposition="outside", cliponaxis=False)
             st.plotly_chart(ranking_figure, use_container_width=True, config={"displaylogo": False})

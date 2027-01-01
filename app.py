@@ -186,7 +186,6 @@ with st.sidebar:
     if st.button(t("Comprobar actualizaciones", "Check for updates"), width="stretch"):
         with st.spinner(t("Consultando MITRE…", "Checking MITRE…")):
             try:
-                fetch_remote_attack_data.clear()
                 remote_data = fetch_remote_attack_data(selected_domain)
                 st.session_state["remote_attack_data"] = remote_data
                 st.session_state["remote_attack_domain"] = selected_domain
